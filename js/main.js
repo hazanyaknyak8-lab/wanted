@@ -28,7 +28,7 @@ const CFG={
   wntdAt:8.4,      /* pagbagsak ng WNTD */
   endAt:10.6       /* labas sa hero */
 };
-const CHARGES=["why not? coconut"];
+const CHARGES=[""];
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rm=matchMedia("(prefers-reduced-motion:reduce)").matches,coarse=matchMedia("(pointer:coarse)").matches;
