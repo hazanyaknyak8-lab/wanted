@@ -24,6 +24,7 @@ const CFG={
   ],
   /* INTRO TIMELINE (segundo ng video) */
   trailer:[],   /* walang text sa intro */
+  fadeIn:1600,   /* gaano kabilis pumasok ang music (ms) */
   musicAt:5.2,     /* pagkatayo ng angel -> start ng music */
   wntdAt:8.4,      /* pagbagsak ng WNTD */
   endAt:10.6       /* labas sa hero */
@@ -72,10 +73,13 @@ const tunnels=[];
 function cardHTML(u){
   const lead=u.kind==="mw"&&u.rank===1;
   return `<button class="card ld offline ${u.kind}${lead?" lead":""} hid" id="u${u.id}" data-id="${u.id}" aria-label="Open profile">
-  <div class="c-ph"><img alt="" src="${AV}" onload="this.classList.add('ok')" onerror="this.classList.add('ok')"></div>
-  <b class="c-rk">#${pad(u.rank)}</b><span class="c-stt"><i class="dot"></i><span class="sl">Offline</span></span>${lead?'<span class="c-kl">hari ng kapogian</span>':""}
-  <div class="c-in"><div class="c-nm">&nbsp;</div><div class="c-un">&nbsp;</div><div class="c-row"><div class="stars">${stars(u.threat)}</div><span class="c-bty">${peso(u.bounty)}</span></div></div>
-  <div class="c-dim"></div></button>`;
+  <i class="c-glow"></i>
+  <div class="c-face">
+    <div class="c-ph"><img decoding="async" alt="" src="${AV}" onload="this.classList.add('ok')" onerror="this.classList.add('ok')"></div>
+    <b class="c-rk">#${pad(u.rank)}</b><span class="c-stt"><i class="dot"></i><span class="sl">Offline</span></span>${lead?'<span class="c-kl">hari ng kapogian</span>':""}
+    <div class="c-in"><div class="c-nm">&nbsp;</div><div class="c-un">&nbsp;</div><div class="c-row"><div class="stars">${stars(u.threat)}</div><span class="c-bty">${peso(u.bounty)}</span></div></div>
+    <i class="c-sh"></i><div class="c-dim"></div>
+  </div></button>`;
 }
 const ghostName=u=>cn(u).split(/\s+/)[0].slice(0,9);
 function buildTunnel(id,kind){
@@ -85,7 +89,8 @@ function buildTunnel(id,kind){
   t.world.innerHTML=list.map(cardHTML).join("");
   t.ghost.innerHTML=list.map(()=>`<div class="g"></div>`).join("");
   t.seg.innerHTML=list.map(()=>"<i></i>").join("");
-  t.cards=[...t.world.children];t.ghosts=[...t.ghost.children];t.dims=t.cards.map(c=>c.querySelector(".c-dim"));t.segs=[...t.seg.children];
+  t.cards=[...t.world.children];t.ghosts=[...t.ghost.children];t.dims=t.cards.map(c=>c.querySelector(".c-dim"));t.glows=t.cards.map(c=>c.querySelector(".c-glow"));t.shines=t.cards.map(c=>c.querySelector(".c-sh"));t.segs=[...t.seg.children];
+  t.seg.addEventListener("click",e=>{const i=t.segs.indexOf(e.target.closest("i"));if(i>=0)glide(yOfPerson(list[i]))});
   t.cards.forEach(c=>c._h=true);
   t.cnt.querySelector("span").textContent="/ "+pad(list.length);
   t.ghosts.forEach((g,i)=>g.textContent=ghostName(list[i]));
@@ -132,10 +137,12 @@ function paintLogo(cv){
 }
 function paintLogos(){paintLogo($("#hcv"));paintLogo($("#icv"))}
 function yOfPerson(u){const t=tunnelOf(u);return t.top+t.list.indexOf(u)*STEP*innerHeight+2}
-function scrollToY(y,instant){try{scrollTo({top:Math.max(0,y),behavior:instant?"instant":"smooth"})}catch(e){scrollTo(0,y)}need()}
+function scrollToY(y,instant){if(instant){cancelGlide();try{scrollTo({top:Math.max(0,y),behavior:"instant"})}catch(e){scrollTo(0,y)}need()}else glide(y)}
 
 addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||locked)return;tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;need()},{passive:true});
 
+/* smooth curves (no kinks, no piecewise jumps) so cards glide instead of snapping */
+const sm=k=>k*k*(3-2*k),CP=1500;
 function renderTunnel(t){
   if(!t)return;
   const vh=innerHeight,rel=sy-t.top,n=t.list.length;
@@ -145,22 +152,28 @@ function renderTunnel(t){
   }
   t.off=false;
   const prog=clamp(rel/(STEP*vh),0,n-1),cw=t.cw;t.prog=prog;
-  t.world.style.transform=`rotateX(${(-py*2).toFixed(2)}deg) rotateY(${(px*3).toFixed(2)}deg)`;
+  const rx=(-py*2.2).toFixed(2),mxp=(50+px*34).toFixed(1),myp=(24+py*18).toFixed(1);
   for(let i=0;i<n;i++){
     const c=t.cards[i],g=t.ghosts[i],d=i-prog,ad=Math.abs(d),s=d<0?-1:1;
-    const a=Math.min(ad,1),b=Math.max(ad-1,0);
-    const O=ad<1?1-ad*.26:.74-(ad-1)*.5;
-    if(O<=.02){if(!c._h){c.classList.add("hid");c._h=true}}
+    const O=clamp(1-Math.max(ad-1.35,0)*1.05,0,1);   /* opaque near the center (no see-through overlap), fades only far out */
+    if(O<=.01){if(!c._h){c.classList.add("hid");c._h=true}}
     else{
       if(c._h){c.classList.remove("hid");c._h=false}
-      const X=s*(a*cw*1.04+b*cw*.42),RY=clamp(d,-1.3,1.3)*36,Z=-Math.min(ad,2)*90,sc=1-a*.05;
-      c.style.transform=`translate3d(${X.toFixed(1)}px,0,${Z.toFixed(1)}px) rotateY(${RY.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+      const near=1-Math.exp(-ad*1.6);
+      const X=s*cw*(.46*ad+.64*(1-Math.exp(-2.2*ad)));
+      const RY=40*Math.tanh(d*1.05)+px*3.2*(1-near*.7);
+      const Z=-120*(1-Math.exp(-ad*1.4));
+      c.style.transform=`perspective(${CP}px) translate3d(${X.toFixed(1)}px,0,${Z.toFixed(1)}px) rotateX(${rx}deg) rotateY(${RY.toFixed(2)}deg) scale(${(1-.07*near).toFixed(4)})`;
       c.style.opacity=O.toFixed(3);
       c.style.zIndex=String(100-Math.round(ad*10));
-      t.dims[i].style.opacity=clamp(ad*.5,0,.78).toFixed(3);
+      t.dims[i].style.opacity=(.8*(1-Math.exp(-ad*1.3))).toFixed(3);
+      const k=sm(clamp(1-ad*1.6,0,1));
+      t.glows[i].style.opacity=k.toFixed(3);
+      const sh=t.shines[i];sh.style.opacity=(k*.9).toFixed(3);
+      if(k>0){sh.style.setProperty("--mx",mxp+"%");sh.style.setProperty("--my",myp+"%")}
       const act=ad<.45;if(act!==c._a){c._a=act;c.classList.toggle("act",act);c.tabIndex=act?0:-1}
     }
-    g.style.opacity=clamp(1-ad*1.25,0,1).toFixed(3);
+    g.style.opacity=sm(clamp(1-ad*1.25,0,1)).toFixed(3);
     g.style.transform=`translate3d(${(-d*9*innerWidth/100).toFixed(1)}px,0,0) scaleY(1.25)`;
   }
   const cur=Math.round(prog);
@@ -181,15 +194,53 @@ function renderHero(){
     if(ui!==H.lastUi){H.lastUi=ui;H.rv.forEach(x=>{x.style.transition=p>.001?"none":"";x.style.opacity=ui})}
   }
 }
-function frame(){
-  raf=0;let more=false;
+let lastT=0;
+function frame(now){
+  raf=0;let more=false;now=now||performance.now();
+  const dt=Math.min(.05,(now-(lastT||now-16.7))/1000);lastT=now;
   const target=scrollY,diff=target-sy;
-  if(Math.abs(diff)<.2)sy=target;else{sy+=diff*.14;more=true}
-  px+=(tx-px)*.07;py+=(ty-py)*.07;
-  if(Math.abs(tx-px)>.004||Math.abs(ty-py)>.004)more=true;
+  if(Math.abs(diff)<.12)sy=target;else{sy+=diff*(1-Math.exp(-dt*10));more=true}
+  const kp=1-Math.exp(-dt*5);px+=(tx-px)*kp;py+=(ty-py)*kp;
+  if(Math.abs(tx-px)>.003||Math.abs(ty-py)>.003)more=true;
   renderHero();tunnels.forEach(renderTunnel);
-  if(more)need();
+  if(more)need();else lastT=0;
 }
+/* =============== GLIDE + MAGNETIC SNAP =============== */
+const gl={raf:0,last:0};let snapT=0;
+const cancelGlide=()=>{if(gl.raf){cancelAnimationFrame(gl.raf);gl.raf=0}};
+function glide(y,ms){
+  cancelGlide();clearTimeout(snapT);
+  const y0=scrollY,dy=Math.max(0,y)-y0;if(Math.abs(dy)<1)return;
+  if(rm){scrollTo(0,y0+dy);need();return}
+  const dur=ms||clamp(420+Math.abs(dy)*.3,480,950),t0=performance.now();gl.last=y0;
+  const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+  const step=now=>{
+    if(Math.abs(scrollY-gl.last)>3){gl.raf=0;return}   /* user took over */
+    const k=clamp((now-t0)/dur,0,1),yy=y0+dy*ease(k);gl.last=yy;
+    scrollTo({top:yy,behavior:"instant"});need();
+    if(k<1)gl.raf=requestAnimationFrame(step);else gl.raf=0;
+  };
+  gl.raf=requestAnimationFrame(step);
+}
+function doSnap(){
+  if(locked||rm||document.hidden||gl.raf)return;
+  const vh=innerHeight,y=scrollY;
+  for(const t of tunnels){
+    const rel=y-t.top,n=t.list.length,span=STEP*vh;
+    if(rel<0||rel>span*(n-1)+vh*.1)continue;
+    const idx=clamp(Math.round(rel/span),0,n-1),ty=t.top+idx*span+2,dd=Math.abs(ty-y);
+    if(dd>1.5&&dd<span*.75)glide(ty);
+    return;
+  }
+}
+const tunnelNow=()=>tunnels.find(t=>{const r=sy-t.top;return r>=-innerHeight*.3&&r<=t.h+innerHeight*.1});
+function stepCard(dir){
+  const t=tunnelNow();if(!t)return;
+  const i=clamp(Math.round(t.prog)+dir,0,t.list.length-1);
+  glide(yOfPerson(t.list[i]));
+}
+["wheel","touchstart","pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{cancelGlide();clearTimeout(snapT)},{passive:true,capture:true}));
+addEventListener("scroll",()=>{if(gl.raf)return;clearTimeout(snapT);snapT=setTimeout(doSnap,150)},{passive:true});
 addEventListener("scroll",need,{passive:true});
 addEventListener("resize",()=>{layout();need()});
 
@@ -219,9 +270,15 @@ addEventListener("pointermove",e=>{
     document.body.style.cursor=inPin&&pickCard(hx,hy)?"pointer":""})
 },{passive:true});
 document.addEventListener("click",e=>{
+  if(e.target.closest&&e.target.closest(".t-seg"))return;
   let c=e.target.closest(".card[data-id]");
   if(!c&&!locked&&e.target.closest&&e.target.closest(".t-pin"))c=pickCard(e.clientX,e.clientY);
-  if(c){openFile(c.dataset.id);return}
+  if(e.target.closest&&e.target.closest(".t-seg"))return;
+  if(c){
+    if(c.classList.contains("act")||locked){openFile(c.dataset.id)}
+    else{const u=byId(c.dataset.id);if(u)glide(yOfPerson(u))}
+    return;
+  }
   const nb=e.target.closest("[data-nav]");if(nb){nav(+nb.dataset.nav);return}
   if(e.target.closest("#pci")){copyId();return}
   if(e.target.closest("#pcl")){copyLink();return}
@@ -309,6 +366,7 @@ async function copyLink(){const u=byId(openId);if(!u)return;await clip((web?loca
 async function copyId(){const b=$("#pci");await clip(openId);if(!b)return;b.textContent="Copied";clearTimeout(b._t);b._t=setTimeout(()=>b.textContent="Copy ID",1400)}
 addEventListener("keydown",e=>{
   if(e.key==="Escape"){if(hOpen!==null)closeHos();else closeFile();return}
+  if(!openId&&hOpen===null&&!locked&&(e.key==="ArrowRight"||e.key==="ArrowLeft")&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName||"")){stepCard(e.key==="ArrowRight"?1:-1);return}
   if(!openId||hOpen!==null)return;
   if(e.key==="ArrowRight")nav(1);else if(e.key==="ArrowLeft")nav(-1);
 });
@@ -387,7 +445,7 @@ function startMusic(){
   if(musicOn)return;musicOn=true;introOn=false;userOff=false;
   au.muted=false;au.volume=0;
   const p=au.play();if(p&&p.then)p.then(ui).catch(ui);
-  fadeVol(CFG.volume,3800);ui();
+  fadeVol(CFG.volume,CFG.fadeIn||1600);ui();
 }
 ui();
 
