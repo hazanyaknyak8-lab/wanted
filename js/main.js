@@ -23,7 +23,7 @@ const CFG={
     {label:"PLUG",code:"wrightontop",plug:true}
   ],
   /* INTRO TIMELINE (segundo ng video) */
-  trailer:[["may listahan.",0.8],["may mga pangalan.",2.9],["walang tatakas.",7.0]],
+  trailer:[],   /* walang text sa intro */
   musicAt:5.2,     /* pagkatayo ng angel -> start ng music */
   wntdAt:8.4,      /* pagbagsak ng WNTD */
   endAt:10.6       /* labas sa hero */
@@ -371,10 +371,10 @@ async function runIntro(){
   let useVid=!!v&&typeof v.play==="function";
   if(useVid){
     const tryPlay=()=>Promise.race([v.play(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),2500))]);
-    try{v.volume=1;v.muted=false;await tryPlay()}
-    catch(e){try{v.muted=true;await tryPlay()}catch(e2){useVid=false;try{v.pause()}catch(e3){}}}
+    try{v.muted=true;v.volume=0;await tryPlay()}catch(e){useVid=false;try{v.pause()}catch(e3){}}
   }
   if(!useVid){/* walang video: derecho na sa WNTD at music */ }
+  if(shade){shade.style.transition="opacity 4.6s cubic-bezier(.4,0,.2,1)";requestAnimationFrame(()=>requestAnimationFrame(()=>{shade.style.opacity="0"}))}
   if(useVid){v.classList.add("on");v.addEventListener("error",()=>{useVid=false});}
   const t0=performance.now();let ended=false,endedAt=0;
   if(useVid)v.addEventListener("ended",()=>{ended=true;endedAt=performance.now()});
@@ -397,7 +397,8 @@ async function runIntro(){
   if(!useVid){sk0=performance.now();skBase=CFG.wntdAt-.9}
   const slam=()=>{
     if(slammed)return;slammed=true;
-    if(shade)shade.style.opacity=".35";
+    if(shade){shade.style.transition="opacity 1.8s ease";shade.style.opacity=".42"}
+    if(useVid&&v.animate)v.animate([{transform:"scale(1)"},{transform:"scale(1.1)"}],{duration:2600,easing:"cubic-bezier(.2,.7,.2,1)",fill:"forwards"});
     wn.style.opacity=1;
     wn.animate([
       {opacity:0,transform:"translateZ(-2600px)",filter:"blur(40px)",offset:0},
@@ -419,7 +420,7 @@ async function runIntro(){
   };
   const ev=[
     ...CFG.trailer.map(([txt,t])=>({t,line:true,done:!useVid,f:()=>line(txt)})),
-    {t:CFG.musicAt,f:startMusic},
+    {t:CFG.musicAt,f:()=>{startMusic();try{flash.animate([{opacity:0},{opacity:.3,offset:.25},{opacity:0}],{duration:1800,easing:"ease-out"})}catch(e){}}},
     {t:CFG.wntdAt,f:slam},
     {t:CFG.endAt,f:finish}
   ].sort((a,b)=>a.t-b.t);
@@ -436,12 +437,6 @@ async function runIntro(){
     if(finished)return;
     const t=Tx();
     for(const e of ev){if(!e.done&&t>=e.t){e.done=true;try{e.f()}catch(err){}}}
-    if(useVid&&!ended&&!v.error){
-      /* crossfade video audio out while music comes in */
-      let k=clamp((t-CFG.musicAt)/3.2,0,1);
-      if(sk0!==null)k=Math.max(k,clamp((performance.now()-sk0)/600,0,1));
-      try{v.volume=1-k*k*(3-2*k)}catch(e){}
-    }
     requestAnimationFrame(loop);
   })();
 }
