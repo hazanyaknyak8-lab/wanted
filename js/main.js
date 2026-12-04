@@ -12,10 +12,10 @@ const CFG={
     {id:"1441623190412726355",bounty:"₱400,000",threat:7,reason:"."},
   ],
   wanted:[
-    {id:"909977852378763264",bounty:"₱1200,000",threat:4,reason:""},
-    {id:"1499499066932068454",bounty:"₱120,000",threat:4,reason:"pinakamabaho"},
-    {id:"1274984004780556371",bounty:"₱100,000",threat:4,reason:""},
+    {id:"909977852378763264",bounty:"₱200,000",threat:4,reason:""},
+    {id:"1499499066932068454",bounty:"₱696,969",threat:4,reason:"pinakamabaho"},
     {id:"1502126548096909353",bounty:"₱321,000",threat:4,reason:"nagdadamo"},
+    {id:"1274984004780556371",bounty:"₱100,000",threat:4,reason:""},
   ],
   servers:[
     {label:"MAIN SERVER",code:"jG7qCDJqFt"},
@@ -28,7 +28,7 @@ const CFG={
   wntdAt:8.4,      /* pagbagsak ng WNTD */
   endAt:10.6       /* labas sa hero */
 };
-const CHARGES=["nagpapasabog"];
+const CHARGES=["why not? coconut"];
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rm=matchMedia("(prefers-reduced-motion:reduce)").matches,coarse=matchMedia("(pointer:coarse)").matches;
