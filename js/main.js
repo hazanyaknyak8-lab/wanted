@@ -328,7 +328,7 @@ const hmed=(p,full)=>p.video?`<video src="${esc(p.video)}${full?"":"#t=0.6"}" pl
 const gh=$("#ghos");
 if(gh){
   gh.innerHTML=HL.length?HL.map((p,i)=>`<button class="hcard" data-h="${i}" aria-label="Open sealed post"><div class="ph">${hmed(p,false)}<b class="rk">H-${pad(i+1)}</b><span class="lk">${LOCK}</span></div><div class="info"><div class="nm">Sealed post</div><span class="un">Tap to open</span></div></button>`).join(""):
-    `<div class="empty">${LOCK}<b>Wala pang hostage</b><small>soon</small></div>`;
+    `<div class="empty">${LOCK}<b>wala pa ney tanginamo</b><small>soon</small></div>`;
   gh.addEventListener("click",e=>{const c=e.target.closest("[data-h]");if(c)openHos(+c.dataset.h)});
 }
 let owner=null;
