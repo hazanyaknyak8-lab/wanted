@@ -26,6 +26,13 @@
 </head>
 <body class="intro">
 
+<!-- BACKGROUND: bg1 (7users) plays once, then crossfades into bg2 (lonestar, loops) -->
+<div id="bgv" aria-hidden="true">
+  <video id="bgA" muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback><source src="bg1.webm" type="video/webm"><source src="bg1.mp4" type="video/mp4"></video>
+  <video id="bgB" muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback><source src="bg2.webm" type="video/webm"><source src="bg2.mp4" type="video/mp4"></video>
+  <div class="bg-shade"></div>
+</div>
+
 <!-- INTRO: angel trailer -->
 <div id="intro" aria-label="Intro">
   <video id="ivid" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback>
@@ -40,7 +47,6 @@
   </div>
   <div class="fx-scan"></div><div class="fx-grain"></div>
   <div class="i-flash" id="iflash"></div>
-  <div id="istart" role="button" tabindex="0" aria-label="Begin"><span>touch to begin</span><i></i></div>
 </div>
 
 <main id="page">
@@ -61,6 +67,14 @@
       <div class="h-cue rv" style="--d:1.1s"><i></i></div>
       <div class="fx-scan"></div><div class="fx-roll"></div><div class="fx-grain"></div><div class="fx-vig"></div>
       <div class="h-fade"></div><div class="h-dark" id="hdark"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT (edit the words below; the .pill names are filled from the first 4 most-wanted) -->
+  <section id="about" aria-label="About">
+    <div class="ab-in">
+      <h2 class="ab-t">WNTD</h2>
+      <p class="ab-p" id="abp">WNTD is a live registry of the people we keep tabs on. Every card shows who they are, what they're wanted for, and whether they're online right now. The more dangerous the target, the bigger the bounty. At the very top are the ones we look for first: <span class="pw"><button class="pill" data-i="0">&mdash;</button>,</span> <span class="pw"><button class="pill" data-i="1">&mdash;</button>,</span> <span class="pw"><button class="pill" data-i="2">&mdash;</button>,</span> and <span class="pw"><button class="pill" data-i="3">&mdash;</button>.</span></p>
     </div>
   </section>
 
