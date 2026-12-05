@@ -19,12 +19,13 @@ const CFG={
     {id:"1556911422091427910",bounty:"₱1,000,000",threat:8,reason:""},
     {id:"1544422656852627496",bounty:"₱500,000",threat:8,reason:""},
     {id:"795725566476812348",bounty:"₱300,000",threat:4,reason:""},
-    {id:"844868488560115723",bounty:"₱200,000",threat:4,reason:""},
     {id:"1502126548096909353",bounty:"₱321,000",threat:4,reason:"nagdadamo"},
     {id:"1331628794305314837",bounty:"₱60,000",threat:4,reason:""},
+    {id:"1210622671922925578",bounty:"₱100,000",threat:4,reason:""},
     {id:"1532395136770772992",bounty:"₱69,000",threat:4,reason:""},
     {id:"926033364136374282",bounty:"₱100,000",threat:4,reason:""},
-    {id:"1210622671922925578",bounty:"₱100,000",threat:4,reason:""},
+    {id:"844868488560115723",bounty:"₱200,000",threat:4,reason:""},
+
   ],
   servers:[
     {label:"MAIN SERVER",code:"jG7qCDJqFt",owner:"1530686788824469646"},
