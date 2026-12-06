@@ -26,6 +26,7 @@ const CFG={
     {id:"926033364136374282",bounty:"₱320,000",threat:4,reason:""},
     {id:"844868488560115723",bounty:"₱290,000",threat:4,reason:""},
     {id:"1567138367659974666",bounty:"₱230,000",threat:4,reason:""},
+    {id:"877476702199115807",bounty:"₱210,000",threat:4,reason:""},
     {id:"1533683128185655458",bounty:"₱210,000",threat:4,reason:""},
     {id:"1575646947564584992",bounty:"₱200,000",threat:4,reason:""},
     
