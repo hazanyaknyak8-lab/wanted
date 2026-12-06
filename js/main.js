@@ -13,18 +13,23 @@ const CFG={
     {id:"1147462845315952690",bounty:"₱14,150,000",threat:6,reason:"alagad ni dope"},
     {id:"1546289969960587270",bounty:"₱9,050,000",threat:7,reason:"nanununtok ng tanga"},
     {id:"1441623190412726355",bounty:"₱4,300,000",threat:7,reason:"."},
-    {id:"1435619294229561434",bounty:"₱1,750,000",threat:9,reason:""},
+    {id:"1435619294229561434",bounty:"₱3,750,000",threat:9,reason:""},
   ],
   wanted:[
-    {id:"1556911422091427910",bounty:"₱1,000,000",threat:8,reason:""},
-    {id:"1544422656852627496",bounty:"₱500,000",threat:8,reason:""},
-    {id:"795725566476812348",bounty:"₱300,000",threat:4,reason:""},
-    {id:"1502126548096909353",bounty:"₱321,000",threat:4,reason:"nagdadamo"},
-    {id:"1331628794305314837",bounty:"₱60,000",threat:4,reason:""},
-    {id:"1210622671922925578",bounty:"₱100,000",threat:4,reason:""},
-    {id:"1532395136770772992",bounty:"₱69,000",threat:4,reason:""},
-    {id:"926033364136374282",bounty:"₱100,000",threat:4,reason:""},
-    {id:"844868488560115723",bounty:"₱200,000",threat:4,reason:""},
+    {id:"1556911422091427910",bounty:"₱2,000,000",threat:8,reason:""},
+    {id:"1544422656852627496",bounty:"₱1,300,000",threat:8,reason:""},
+    {id:"795725566476812348",bounty:"₱900,000",threat:4,reason:""},
+    {id:"1502126548096909353",bounty:"₱621,000",threat:4,reason:"nagdadamo"},
+    {id:"1331628794305314837",bounty:"₱610,000",threat:4,reason:""},
+    {id:"1210622671922925578",bounty:"₱500,000",threat:4,reason:""},
+    {id:"1532395136770772992",bounty:"₱469,000",threat:4,reason:""},
+    {id:"926033364136374282",bounty:"₱320,000",threat:4,reason:""},
+    {id:"844868488560115723",bounty:"₱290,000",threat:4,reason:""},
+    {id:"1567138367659974666",bounty:"₱230,000",threat:4,reason:""},
+    {id:"1533683128185655458",bounty:"₱210,000",threat:4,reason:""},
+    {id:"1575646947564584992",bounty:"₱200,000",threat:4,reason:""},
+    
+    
 
   ],
   servers:[
