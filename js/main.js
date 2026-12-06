@@ -474,13 +474,16 @@ function swapImg(box,src){
   (im.decode?im.decode():Promise.reject()).then(show,show);
 }
 const svCard=(s,i,n)=>`<article class="sv ${s.plug?"plug":"main"} rvs" style="--i:${Math.min(i,3)}" id="s${s.code}" data-i="${i}" role="button" tabindex="0" aria-label="Open ${esc(s.label)}">
-<span class="sv-bg"></span><span class="sv-sp"></span>
-<div class="sv-top"><span class="sv-tag">${s.plug?"Plug":"Main"}</span><span class="sv-ct">${pad(i+1)} / ${pad(n)}</span></div>
-<div class="sv-mid"><div class="sv-id"><span class="sv-ico"><b>${esc(String(s.label).trim().charAt(0).toUpperCase())}</b></span><h3 class="sv-nm">${esc(s.label)}</h3></div>
-<p class="sv-ds">${s.desc?esc(s.desc):'<span class="chip soon">Description · soon</span>'}</p></div>
-<div class="sv-bt"><div class="sv-om"><span class="sv-oa"></span><span class="sv-ot"><small>Owner</small><b>—</b></span></div>
+<div class="sv-media"><span class="sv-bg"></span><span class="sv-sp"></span>
+<div class="sv-top"><span class="sv-tag">${s.plug?"Plug":"Main"}</span><span class="sv-ct">${pad(i+1)} / ${pad(n)}</span></div></div>
+<div class="sv-body">
+<span class="sv-ico"><b>${esc(String(s.label).trim().charAt(0).toUpperCase())}</b></span>
+<h3 class="sv-nm">${esc(s.label)}</h3>
+${s.desc?`<p class="sv-ds">${esc(s.desc)}</p>`:""}
 <div class="sv-st"><span class="stt"><b class="n1">—</b><small><i class="dot"></i>online</small></span><span class="stt"><b class="n2">—</b><small>members</small></span></div>
-<span class="sv-view"><span>Open</span>${ARR}</span></div></article>`;
+<div class="sv-bt"><div class="sv-om"><span class="sv-oa"></span><span class="sv-ot"><small>Owner</small><b>—</b></span></div>
+<span class="sv-view"><span>Open</span>${ARR}</span></div>
+</div><i class="sv-br"></i></article>`;
 function svSummary(){
   const ok=CFG.servers.filter(s=>s.mem!=null);if(!ok.length)return;
   setT("#svsum",`${CFG.servers.length} server${CFG.servers.length>1?"s":""} · ${num(ok.reduce((a,s)=>a+(s.on||0),0))} online now · ${num(ok.reduce((a,s)=>a+(s.mem||0),0))} members`);
@@ -509,7 +512,7 @@ function fillSv(s,fresh){
   smSet("smon",o.name||(s.owner?"Owner":"No owner set"));
   smSet("smun",o.un||"");
   smSet("smn",s.name||s.label);
-  const ds=$("#smds");if(ds){if(s.desc)ds.textContent=s.desc;else ds.innerHTML='<span class="chip soon">Description · soon</span>'}
+  const ds=$("#smds");if(ds){ds.textContent=s.desc||"";ds.hidden=!s.desc}
   smSet("smo1",s.on!=null?num(s.on):"—");smSet("smo2",s.mem!=null?num(s.mem):"—");
   const j=$("#smj");if(j)j.href="https://discord.gg/"+encodeURIComponent(s.code);
   const pf=$("#smpf");if(pf){if(o.id){pf.href="https://discord.com/users/"+o.id;pf.hidden=false}else pf.hidden=true}
@@ -784,3 +787,79 @@ stats();layout();need();
   try{await runIntro()}catch(e){console.error(e);const I=$("#intro");if(I)I.remove();introOn=false;goLive()}
 })();
 addEventListener("load",()=>{layout();need()});
+
+/* ===== v8: thorn-star cursor (mouse only) ===== */
+(()=>{try{
+  if(!matchMedia("(hover:hover) and (pointer:fine)").matches)return;
+  const probe=new Image();
+  probe.onload=()=>{try{start()}catch(e){}};
+  probe.src="img/star.png";
+  let started=false;
+  function start(){
+    if(started)return;started=true;
+    const N=rm?0:5,el=document.createElement("div");el.id="cur";el.setAttribute("aria-hidden","true");
+    el.innerHTML=Array.from({length:N},()=>'<span class="ct"><i></i></span>').join("")+'<span class="cm"><i></i></span>';
+    document.body.appendChild(el);
+    const trail=[...el.querySelectorAll(".ct")],main=el.querySelector(".cm");
+    const pts=trail.map(()=>({x:-100,y:-100}));
+    let mx=-100,my=-100,x=-100,y=-100,seen=false,run=0,hot=false;
+    const HOT="a,button,[role=button],input,.card.act,.pill,.t-seg i,.sv,.hcard,.px,.nb,.pm-ar,.ph-ar,.dlink,.smc-join,.smc-pf,.sm-bk,#mute,.btn";
+    const paint=()=>{
+      run=0;
+      x+=(mx-x)*.34;y+=(my-y)*.34;
+      main.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+      let px_=x,py_=y,moving=Math.abs(mx-x)>.15||Math.abs(my-y)>.15;
+      trail.forEach((t,i)=>{
+        const p=pts[i],k=.26-i*.03;
+        p.x+=(px_-p.x)*k;p.y+=(py_-p.y)*k;
+        t.style.transform=`translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) scale(${(.82-i*.12).toFixed(2)})`;
+        t.style.opacity=(1-i*.2).toFixed(2);
+        if(Math.abs(px_-p.x)>.15||Math.abs(py_-p.y)>.15)moving=true;
+        px_=p.x;py_=p.y;
+      });
+      if(moving)run=requestAnimationFrame(paint);
+    };
+    const kick=()=>{if(!run)run=requestAnimationFrame(paint)};
+    const setHot=v=>{if(v!==hot){hot=v;el.classList.toggle("hot",v)}};
+    addEventListener("pointermove",e=>{
+      if(e.pointerType!=="mouse")return;
+      mx=e.clientX;my=e.clientY;
+      if(!seen){seen=true;x=mx;y=my;pts.forEach(p=>{p.x=mx;p.y=my});document.documentElement.classList.add("hc");el.classList.add("on")}
+      const t=e.target;
+      setHot(!!(t&&t.closest&&t.closest(HOT))||document.body.style.cursor==="pointer");
+      kick();
+    },{passive:true});
+    addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")el.classList.add("dn")},{passive:true,capture:true});
+    addEventListener("pointerup",()=>el.classList.remove("dn"),{passive:true,capture:true});
+    addEventListener("click",e=>{
+      if(rm||!seen)return;
+      const r=document.createElement("i");r.className="rp";r.style.left=(e.clientX-4)+"px";r.style.top=(e.clientY-4)+"px";
+      r.style.position="fixed";r.style.zIndex="9998";r.style.pointerEvents="none";r.style.mixBlendMode="difference";
+      document.body.appendChild(r);setTimeout(()=>r.remove(),760);
+    },{passive:true,capture:true});
+    document.documentElement.addEventListener("mouseleave",()=>el.classList.remove("on"));
+    document.documentElement.addEventListener("mouseenter",()=>{if(seen)el.classList.add("on")});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)el.classList.remove("on")});
+  }
+}catch(e){}})();
+
+/* ===== v8: sword scroll meter ===== */
+(()=>{try{
+  const sw=document.getElementById("sword");if(!sw)return;
+  const fill=sw.querySelector(".sw-fill"),edge=sw.querySelector(".sw-edge");
+  let cur=0,tgt=0,r=0;
+  const read=()=>{const m=document.documentElement.scrollHeight-innerHeight;tgt=m>4?Math.min(1,Math.max(0,scrollY/m)):0};
+  const draw=()=>{
+    r=0;read();
+    const d=tgt-cur;cur=Math.abs(d)<.0007?tgt:cur+d*.14;
+    const v=Math.min(1,Math.max(0,cur));
+    fill.style.clipPath=`inset(${((1-v)*100).toFixed(3)}% 0 0 0)`;
+    edge.style.bottom=(v*100).toFixed(3)+"%";
+    sw.classList.toggle("go",v>.004&&v<.996);
+    sw.classList.toggle("full",v>=.996);
+    if(cur!==tgt)r=requestAnimationFrame(draw);
+  };
+  const kick=()=>{if(!r)r=requestAnimationFrame(draw)};
+  addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);addEventListener("load",kick);
+  setInterval(kick,1200);kick();
+}catch(e){}})();
