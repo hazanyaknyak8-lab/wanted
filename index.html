@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/main.css?v=7">
+<link rel="stylesheet" href="css/main.css?v=8">
 </head>
 <body class="intro">
 
@@ -115,9 +115,12 @@
       <span class="side-ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg></span>
       <b>Instagram</b><small>Not linked yet</small><span class="chip soon">Coming soon</span>
     </aside>
+    <button class="pm-ar pm-l" data-nav="-1" aria-label="Previous"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+    <button class="pm-ar pm-r" data-nav="1" aria-label="Next"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
     <article class="dos" role="dialog" aria-modal="true" aria-label="Profile">
       <button class="px" id="px" aria-label="Close"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <div class="dos-ph" id="pph">
+        <button class="ph-ar ph-l" data-nav="-1" aria-label="Previous"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><button class="ph-ar ph-r" data-nav="1" aria-label="Next"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
         <div class="dos-id"><span class="dos-rk" id="prk"></span><h3 id="pn"></h3><p id="pu"></p></div>
       </div>
       <div class="dos-body">
@@ -139,10 +142,8 @@
           <div class="soon-row"><span class="chip soon">Spotify · soon</span><span class="chip soon">Instagram · soon</span></div>
         </div>
         <div class="pact stg" style="--i:4">
-          <button class="nb" data-nav="-1" aria-label="Previous"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
           <button class="nb tx" id="pcl">Copy link</button>
           <button class="nb tx" id="pci">Copy ID</button>
-          <button class="nb" data-nav="1" aria-label="Next"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
         </div>
       </div>
     </article>
@@ -154,7 +155,7 @@
   <div class="sm-stage">
     <button class="sm-bk" id="smk" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg><span>Back</span></button>
     <article class="smc offline nost" id="smc" role="dialog" aria-modal="true" aria-labelledby="smn">
-      <div class="smc-bn" id="smbn"><span class="smc-tag" id="smt">Plug</span><span class="smc-ct" id="smct"></span></div>
+      <div class="smc-bn" id="smbn"><span class="smc-tag" id="smt">Plug</span><span class="smc-ct" id="smct"></span><i class="smc-br"></i></div>
       <div class="smc-av"><span class="smc-ring"></span><span class="smc-ph" id="smph"></span><i class="smc-dot"></i></div>
       <div class="smc-bd">
         <span class="smc-role" style="--k:0">Owner</span>
@@ -183,9 +184,18 @@
   </button>
 </div>
 
+<div id="grit" aria-hidden="true"><i></i><i></i></div>
+<div id="sword" aria-hidden="true">
+  <div class="sw-in">
+    <img class="sw-base" src="img/arrow.png" alt="" draggable="false">
+    <div class="sw-fill"><img src="img/arrow.png" alt="" draggable="false"></div>
+    <i class="sw-edge"></i>
+  </div>
+</div>
+
 <div id="toasts" aria-live="polite"></div>
 
 <script src="js/hostages.js?v=4"></script>
-<script src="js/main.js?v=7"></script>
+<script src="js/main.js?v=8"></script>
 </body>
 </html>
