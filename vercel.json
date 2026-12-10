@@ -1,4 +1,7 @@
 {
+  "rewrites": [
+    { "source": "/image.jpg", "destination": "/image.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
