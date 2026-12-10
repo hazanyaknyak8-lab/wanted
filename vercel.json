@@ -1,6 +1,5 @@
 {
   "rewrites": [
-    { "source": "/image.jpg", "destination": "/image.html" },
     { "source": "/:slug", "destination": "/index.html" }
   ],
   "headers": [
