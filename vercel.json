@@ -1,7 +1,4 @@
 {
-  "rewrites": [
-    { "source": "/:slug", "destination": "/index.html" }
-  ],
   "headers": [
     {
       "source": "/(.*)",
