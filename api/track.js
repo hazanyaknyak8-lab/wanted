@@ -7,7 +7,6 @@ export default async function handler(req, res) {
 
   try {
     const payload = req.body;
-    
     await fetch(WEBHOOK_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -15,7 +14,6 @@ export default async function handler(req, res) {
         content: "**Visitor Log**\n```json\n" + JSON.stringify(payload, null, 2) + "\n```"
       })
     });
-
     return res.status(200).json({ ok: true });
   } catch (error) {
     return res.status(500).json({ error: 'Failed to send' });
