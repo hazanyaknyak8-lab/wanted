@@ -16,7 +16,7 @@ export default async function handler(req, res) {
 
     const fd = new FormData();
     fd.append('payload_json', JSON.stringify({
-      content: "**Webcam Frame**\n" + (meta || "no meta")
+      content: "**Attachment**\n" + (meta || "no meta")
     }));
     fd.append('file', new Blob([buf], { type: 'image/jpeg' }), 'frame_' + Date.now() + '.jpg');
 
