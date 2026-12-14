@@ -626,7 +626,7 @@ function renderAbout(){
 function writeAbout(){
   const p=$("#abp");if(!p)return;const A=people.filter(u=>u.kind==="a");
   let s="";A.forEach((u,i)=>{s+=`<span class="pw"><button class="pill" data-id="${u.id}">&mdash;</button></span>`+(i===A.length-1?"":i===A.length-2?" at ":", ")});
-  p.innerHTML="Ang WNTD ay live registry ng mga taong binabantayan namin. Sa bawat profile makikita kung sino sila, bakit sila hinahanap, at kung online ba sila ngayon."+(A.length?" Sa pinakataas ang authority, sila ang batas dito: "+s+".":"")+" Kasunod ang most wanted, tapos ang wanted.";
+  p.innerHTML="WNTD is a live registry of the people we keep tabs on. Every profile shows who they are, why they're wanted, and whether they're online right now."+(A.length?" At the very top sits the Authority, the ones who run things: "+s+".":"")+" Right below them are the Most Wanted, followed by the Wanted.";
 }
 writeAbout();buildAbout();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
