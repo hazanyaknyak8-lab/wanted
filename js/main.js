@@ -10,10 +10,10 @@ const CFG={
   music:"music.mp3",volume:0.5,owner:"1530686788824469646",
   /* top 3 — fill in ids as they're decided. empty slots show as placeholders. */
   authority:[
+    {id:"1530686788824469646",reason:"hari ng lahat",banner:"img/dk.gif"},
   ],
   /* up to 10 — extra items past 10 are ignored */
   mostWanted:[
-    {id:"1530686788824469646",reason:"hari ng lahat"},
     {id:"1147462845315952690",reason:"alagad ni dope"},
     {id:"1546289969960587270",reason:"nanununtok ng tanga"},
     {id:"1441623190412726355",reason:"."},
@@ -37,10 +37,10 @@ const CFG={
   ],
   AUTH_MAX:3,MW_MAX:10,W_MAX:20,
   servers:[
-    {label:"MAIN SERVER",code:"jG7qCDJqFt",owner:"1530686788824469646"},
-    {label:"PLUG",code:"XNVgUyqUAY",plug:true},
-    {label:"PLUG",code:"hatredontop",plug:true,owner:"1498544785756258445"},
-    {label:"PLUG",code:"eW2gw84aBY",plug:true}
+    {label:"Main server",code:"jG7qCDJqFt",owner:"1530686788824469646"},
+    {label:"Plug",code:"XNVgUyqUAY",plug:true},
+    {label:"Plug",code:"hatredontop",plug:true,owner:"1498544785756258445"},
+    {label:"Plug",code:"eW2gw84aBY",plug:true}
   ],
   ownersByName:[
     [/wright/i,"1546289969960587270"],
@@ -82,12 +82,12 @@ let sy=scrollY,px=0,py=0,tx=0,ty=0,locked=false,raf=0;
 const need=()=>{if(!raf)raf=requestAnimationFrame(frame)};
 const hero={el:$("#hero"),wn:$("#hwn"),top:0,span:1};
 function orbHTML(u){
-  const lead=u.kind==="a"&&u.rank===1;
+  const lead=false;
   return `<button class="orb ld offline rvs ${u.kind}${lead?" lead":""}" style="--i:${Math.min(u.rank-1,9)}" id="u${u.id}" data-id="${u.id}" aria-label="Open profile">
     <span class="orb-ring"></span>
     <span class="orb-ph"><img decoding="async" alt="" src="${AV}" onload="this.classList.add('ok')" onerror="this.classList.add('ok')"></span>
     <span class="orb-dot"></span>
-    <b class="orb-rk">#${pad(u.rank)}</b>
+    ${u.kind==="a"?"":`<b class="orb-rk">#${pad(u.rank)}</b>`}
     <span class="orb-nm">&nbsp;</span>
   </button>`;
 }
@@ -103,7 +103,7 @@ function buildGrid(elId,kind,max){
   const box=document.getElementById(elId);if(!box)return;
   const list=people.filter(u=>u.kind===kind);
   let html=list.map(orbHTML).join("");
-  for(let i=list.length;i<max;i++)html+=phHTML(kind,i+1);
+  const sec=box.closest("section");if(sec)sec.hidden=!list.length;
   box.innerHTML=html;
 }
 buildGrid("gauth","a",CFG.AUTH_MAX);
@@ -135,12 +135,12 @@ function paintLogo(cv){
   x.textAlign="center";x.textBaseline="alphabetic";
   x.save();x.translate(W/2,H/2-H*.04);x.scale(1,SY);
   const OFF=30000;
-  x.fillStyle="#2f86ff";x.shadowColor="rgba(47,134,255,.6)";x.shadowBlur=fs*.16*dpr;x.shadowOffsetX=OFF*dpr;x.shadowOffsetY=0;
+  x.fillStyle="#c4141f";x.shadowColor="rgba(220,30,40,.55)";x.shadowBlur=fs*.16*dpr;x.shadowOffsetX=OFF*dpr;x.shadowOffsetY=0;
   x.fillText(T,-OFF,by);x.fillText(T,-OFF,by);
-  x.shadowColor="rgba(105,182,255,.9)";x.shadowBlur=fs*.05*dpr;x.fillText(T,-OFF,by);
+  x.shadowColor="rgba(255,70,80,.85)";x.shadowBlur=fs*.05*dpr;x.fillText(T,-OFF,by);
   const g=x.createLinearGradient(0,by-asc,0,by+desc);
-  g.addColorStop(0,"#f7fcff");g.addColorStop(.3,"#d9eeff");g.addColorStop(.58,"#8ec6ff");g.addColorStop(.82,"rgba(70,140,230,.28)");g.addColorStop(1,"rgba(40,90,170,0)");
-  x.fillStyle=g;x.shadowColor="rgba(160,215,255,.75)";x.shadowBlur=fs*.03*dpr;x.shadowOffsetX=0;
+  g.addColorStop(0,"#fff");g.addColorStop(.3,"#e6e6ea");g.addColorStop(.52,"#8e8e98");g.addColorStop(.6,"#f1f1f4");g.addColorStop(.85,"rgba(150,150,160,.3)");g.addColorStop(1,"rgba(90,90,100,0)");
+  x.fillStyle=g;x.shadowColor="rgba(255,255,255,.5)";x.shadowBlur=fs*.03*dpr;x.shadowOffsetX=0;
   x.fillText(T,0,by);
   x.restore();
 }
@@ -273,19 +273,29 @@ async function bumpViews(u){
   el.textContent=num(n);
   if(!seen)try{sessionStorage.setItem("wv:"+u.id,"1")}catch(e){}
 }
+const BANFB="img/banner.gif";
+function getBanner(u){
+  if(u.banner||u.bt)return;u.bt=1;
+  fetch("https://dcdn.dstn.to/profile/"+u.id).then(r=>r.json()).then(d=>{
+    const b=d&&d.user&&d.user.banner;if(!b)return;
+    u.banner=`https://cdn.discordapp.com/banners/${u.id}/${b}.${String(b).startsWith("a_")?"gif":"png"}?size=600`;
+    if(openId===u.id)fillFile(u,true);
+  }).catch(()=>{});
+}
 function fillFile(u,quiet){
   if(!u)return;
   const st=u.s||"offline",box=$("#pm .dos");
   setPhoto(u.img||AV);
   setT("#pn",cn(u));setT("#pu",u.un||"");setT("#pid",u.id);
-  setT("#prk",(TN[u.kind]||"Wanted")+" · #"+pad(u.rank));
-  setT("#pcase"," · "+pad(u.rank));setT("#pghost",pad(u.rank));
+  const au_=u.kind==="a";setT("#prk",au_?TN.a:(TN[u.kind]||"Wanted")+" · #"+pad(u.rank));
+  setT("#pcase",au_?"":" · "+pad(u.rank));setT("#pghost",au_?"":pad(u.rank));
   setT("#ps",LABEL[st]||"Offline");$("#pm .ppill").className="ppill "+st;
   if(box){["online","idle","dnd","offline"].forEach(c=>box.classList.remove(c));box.classList.add(st)}
-  const ban=$("#tmban");if(ban)ban.style.backgroundImage=u.banner?`url("${u.banner}")`:"none";
+  if(box)box.dataset.k=u.kind;getBanner(u);
+  const ban=$("#tmban");if(ban)ban.style.backgroundImage=`url("${u.banner||BANFB}")`;
   const act=u.act&&u.act!=="-"?u.act:"";
   const pa=$("#pa");
-  if(pa){pa.textContent=act||"walang ginagawa";pa.classList.toggle("nil",!act)}
+  if(pa){pa.textContent=act;const row=pa.parentElement;if(row)row.hidden=!act}
   if(!quiet){setUrl("/"+encodeURIComponent(slugOf(u)));bumpViews(u)}
 }
 function openFile(id){
@@ -579,7 +589,6 @@ function startBg(fast){
 const ab={p:$("#abp"),t:$(".ab-t"),words:[],top:0,h:1,tt:0,last:-1,lt:-1};
 function buildAbout(){
   if(!ab.p)return;
-  ab.p.querySelectorAll(".pill").forEach(b=>{const m=CFG.mostWanted[+b.dataset.i];if(m)b.dataset.id=m.id});
   const out=[];
   for(const n of [...ab.p.childNodes]){
     if(n.nodeType===3){
@@ -614,7 +623,12 @@ function renderAbout(){
     w.style.transform=e>.999?"":`translate3d(0,${((1-e)*10).toFixed(1)}px,0)`;
   }
 }
-buildAbout();
+function writeAbout(){
+  const p=$("#abp");if(!p)return;const A=people.filter(u=>u.kind==="a");
+  let s="";A.forEach((u,i)=>{s+=`<span class="pw"><button class="pill" data-id="${u.id}">&mdash;</button></span>`+(i===A.length-1?"":i===A.length-2?" at ":", ")});
+  p.innerHTML="Ang WNTD ay live registry ng mga taong binabantayan namin. Sa bawat profile makikita kung sino sila, bakit sila hinahanap, at kung online ba sila ngayon."+(A.length?" Sa pinakataas ang authority, sila ang batas dito: "+s+".":"")+" Kasunod ang most wanted, tapos ang wanted.";
+}
+writeAbout();buildAbout();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let liveStarted=false;
 function goLive(){
@@ -789,4 +803,22 @@ addEventListener("load",()=>{layout();need()});
   if(!seen)try{sessionStorage.setItem("wv-site","1")}catch(e){}
   const total=CNT.base+n,go=()=>countUp(el,total,v=>num(Math.max(CNT.base,v)),1600);
   if("IntersectionObserver"in window){const o=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){o.disconnect();go()}},{threshold:.4});o.observe(el)}else el.textContent=num(total);
+}catch(e){}})();
+
+/* ===== v12: smooth wheel scroll (mouse only) ===== */
+(()=>{try{
+  if(coarse||rm)return;
+  let wt=scrollY,wr=0;
+  const max=()=>Math.max(0,document.documentElement.scrollHeight-innerHeight);
+  const step=()=>{const cur=scrollY,d=wt-cur;
+    if(Math.abs(d)<.5){scrollTo({top:wt,behavior:"instant"});wr=0;return}
+    scrollTo({top:cur+d*.11,behavior:"instant"});wr=requestAnimationFrame(step)};
+  addEventListener("wheel",e=>{
+    if(e.ctrlKey||e.defaultPrevented||locked||document.documentElement.classList.contains("lock"))return;
+    e.preventDefault();cancelGlide();
+    if(!wr)wt=scrollY;
+    wt=clamp(wt+e.deltaY*(e.deltaMode===1?32:1)*1.15,0,max());
+    if(!wr)wr=requestAnimationFrame(step);
+  },{passive:false});
+  addEventListener("keydown",()=>{wt=scrollY},{passive:true});
 }catch(e){}})();
