@@ -87,7 +87,7 @@ function orbHTML(u){
     <span class="orb-ring"></span>
     <span class="orb-ph"><img decoding="async" alt="" src="${AV}" onload="this.classList.add('ok')" onerror="this.classList.add('ok')"></span>
     <span class="orb-dot"></span>
-    ${u.kind==="a"?"":`<b class="orb-rk">#${pad(u.rank)}</b>`}
+    
     <span class="orb-nm">&nbsp;</span>
   </button>`;
 }
@@ -287,8 +287,8 @@ function fillFile(u,quiet){
   const st=u.s||"offline",box=$("#pm .dos");
   setPhoto(u.img||AV);
   setT("#pn",cn(u));setT("#pu",u.un||"");setT("#pid",u.id);
-  const au_=u.kind==="a";setT("#prk",au_?TN.a:(TN[u.kind]||"Wanted")+" · #"+pad(u.rank));
-  setT("#pcase",au_?"":" · "+pad(u.rank));setT("#pghost",au_?"":pad(u.rank));
+  setT("#prk",TN[u.kind]||"Wanted");setT("#pcase","");setT("#pghost","");
+  {const r=String(u.reason||"").trim(),pr=$("#pr");if(pr){pr.textContent=r;const row=pr.parentElement;if(row)row.hidden=!/[\p{L}\p{N}]{2}/u.test(r)}}
   setT("#ps",LABEL[st]||"Offline");$("#pm .ppill").className="ppill "+st;
   if(box){["online","idle","dnd","offline"].forEach(c=>box.classList.remove(c));box.classList.add(st)}
   if(box)box.dataset.k=u.kind;getBanner(u);
