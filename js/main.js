@@ -355,6 +355,28 @@ if(gh){
 let owner=null;
 async function getOwner(){if(owner)return owner;try{const r=await(await fetch("https://api.lanyard.rest/v1/users/"+CFG.owner)).json(),d=r.data.discord_user;owner={name:d.global_name||d.username,img:d.avatar?`https://cdn.discordapp.com/avatars/${CFG.owner}/${d.avatar}.png?size=64`:AV}}catch(e){owner={name:"OWNER",img:AV}}return owner}
 const XB='<button class="x" id="hx" aria-label="Close"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+let curHosRestore=null;
+function armHosVideo(v){
+  if(!v)return;
+  let ducked=false;
+  const duck=()=>{
+    if(ducked)return;ducked=true;
+    if(musicOn&&!au.muted){hosHold=true;fadeVol(0,350);setTimeout(()=>{if(hosHold)try{au.pause()}catch(e){}},360)}
+  };
+  const restore=()=>{
+    if(!ducked)return;ducked=false;
+    if(hosHold){
+      hosHold=false;
+      if(!userOff)try{Promise.resolve(au.play()).then(()=>fadeVol(CFG.volume,700)).catch(()=>ui())}catch(e){}
+    }
+  };
+  v.addEventListener("play",duck);
+  v.addEventListener("playing",duck);
+  v.addEventListener("pause",restore);
+  v.addEventListener("ended",restore);
+  curHosRestore=restore;
+  const p=v.play();if(p&&p.catch)p.catch(()=>{});
+}
 function openHos(i){
   const p=HL[i];if(!p)return;hOpen=i;lastFocus=document.activeElement;
   $("#hbox").innerHTML=`${XB}<div class="seal"><div class="lk big">${LOCK}</div><div class="mt">H-${pad(i+1)} · Sealed</div><p>buksan mo para makita mo, tanginamo.</p><button class="btn" id="unseal">Unseal</button></div>`;
@@ -363,10 +385,12 @@ function openHos(i){
     const o=await getOwner();if(hOpen!==i)return;
     $("#hbox").innerHTML=`${XB}<div class="rev">${p.video||p.image?`<div class="hmed">${hmed(p,true)}</div>`:""}<div class="hbd"><div class="mt">H-${pad(i+1)}${p.date?" · "+esc(p.date):""}</div>${p.name?`<div class="mn">${esc(p.name)}</div>`:""}${p.note?`<p class="hn">${esc(p.note)}</p>`:""}<div class="by"><img alt="" src="${o.img}"><span>Posted by <b>${esc(o.name)}</b></span></div></div></div>`;
     $("#hx").onclick=closeHos;
+    if(p.video){const vEl=$("#hbox").querySelector(".hmed video");if(vEl)armHosVideo(vEl)}
   };
   $("#hx").onclick=closeHos;$("#unseal").focus({preventScroll:true});
 }
 function closeHos(){
+  if(curHosRestore){curHosRestore();curHosRestore=null}
   hOpen=null;$("#hm").classList.remove("on");$("#hm").setAttribute("aria-hidden","true");
   lockBg(false);if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}
   setTimeout(()=>{if(hOpen===null)$("#hbox").innerHTML=""},700);
@@ -519,7 +543,7 @@ const io="IntersectionObserver"in window?new IntersectionObserver(es=>es.forEach
 $$(".rvs").forEach(el=>io?io.observe(el):el.classList.add("in"));
 const au=new Audio();au.loop=!(CFG.musicHead>0);au.preload="auto";au.src=CFG.music;au.volume=0;
 const dock=$("#dock"),mute=$("#mute"),vol=$("#vol");
-let userOff=false,introOn=true,fadeRaf=0,musicWanted=false,musicOn=false,fading=false;
+let userOff=false,introOn=true,fadeRaf=0,musicWanted=false,musicOn=false,fading=false,hosHold=false;
 const HEAD=CFG.musicHead||0;
 if(vol)vol.value=CFG.volume*100;
 au.addEventListener("loadedmetadata",()=>{try{if(au.currentTime<HEAD)au.currentTime=HEAD}catch(e){}});
@@ -549,7 +573,7 @@ function resume(){
 ["pointerdown","keydown","touchstart"].forEach(ev=>addEventListener(ev,resume,{passive:true}));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)resume()});
 au.addEventListener("playing",ui);au.addEventListener("volumechange",ui);
-au.addEventListener("pause",()=>{ui();if(musicOn&&!userOff&&!document.hidden&&!au.ended)setTimeout(resume,400)});
+au.addEventListener("pause",()=>{ui();if(musicOn&&!userOff&&!document.hidden&&!au.ended&&!hosHold)setTimeout(resume,400)});
 au.addEventListener("ended",()=>{try{au.currentTime=HEAD}catch(e){}if(!userOff)au.play().then(ui).catch(()=>{})});
 if(mute)mute.onclick=()=>{
   if(!musicOn){userOff=false;musicWanted=true;introOn=false;playMusic().catch(ui);return}
