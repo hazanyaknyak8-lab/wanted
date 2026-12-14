@@ -3,5 +3,5 @@
 window.HOS=[
   // {video:"vid/clip1.mp4", name:"Juan Dela Cruz", date:"12.14.26", note:"caught slipping"},
   // {image:"img/post1.jpg", name:"Anak ng pasaway", date:"12.10.26"},
-   {video:"vid/doxniluci.mp4", name:"GODLY BADAP DAW E", date:"12.11.26", note:"copycat hahaha gago si luci di pinatawad pati roblox"},
+   {video:"video/doxniluci.mp4", name:"GODLY BADAP DAW E", date:"12.11.26", note:"copycat hahaha gago si luci di pinatawad pati roblox"},
 ];
