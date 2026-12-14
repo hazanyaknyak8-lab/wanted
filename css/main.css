@@ -211,16 +211,21 @@ i.st.f{background:#fff}i.st.h{background:linear-gradient(90deg,#fff 50%,rgba(255
 @media(prefers-reduced-motion:reduce){
   .dos,.stg,.dos-ph img{transition-duration:.2s!important;transition-delay:0s!important;transform:none!important}
   .dos.sw .dos-body,.dos.sw .dos-id{animation:none}
+  .seal .lk.big,.seal::before{animation:none}
 }
 
 .hbox{position:relative;width:min(440px,100%);max-height:90vh;overflow:auto;border-radius:34px;background:rgba(11,14,20,.94);border:1px solid var(--line2);box-shadow:0 60px 120px -40px rgba(0,0,0,.95);
   opacity:0;transform:translateY(40px) scale(.94);transition:opacity .6s var(--ease),transform .9s var(--ease2)}
 #hm.on .hbox{opacity:1;transform:none}
 .hbox .x{position:absolute;z-index:3;right:14px;top:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(6,9,14,.75);border:1px solid var(--line)}
-.seal{padding:48px 28px 32px;text-align:center;display:grid;gap:12px;justify-items:center}
-.seal .lk.big{width:88px;height:88px;border-radius:30px;display:grid;place-items:center;background:rgba(255,255,255,.06)}
+.seal{position:relative;padding:48px 28px 32px;text-align:center;display:grid;gap:12px;justify-items:center;overflow:hidden}
+.seal::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(124,192,255,.1) 50%,transparent 58%);background-size:240% 240%;animation:sealSheen 3.4s linear infinite}
+.seal .lk.big{position:relative;width:88px;height:88px;border-radius:30px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--blue);animation:sealPulse 2.3s ease-in-out infinite}
 .seal .mt,.hbd .mt{font-family:var(--disp);font-weight:600;font-size:16px;color:var(--mute);letter-spacing:.06em}
-.seal p{color:var(--ink2);font-size:14.5px;margin-bottom:6px}
+.seal p{position:relative;color:var(--ink2);font-size:14.5px;margin-bottom:6px}
+.seal .btn{position:relative}
+@keyframes sealPulse{0%,100%{box-shadow:0 0 0 0 rgba(124,192,255,.4);transform:scale(1)}50%{box-shadow:0 0 0 14px rgba(124,192,255,0);transform:scale(1.045)}}
+@keyframes sealSheen{0%{background-position:170% 0}100%{background-position:-70% 0}}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 26px;border-radius:99px;background:#fff;color:#04060a;font-weight:600;font-size:14.5px;transition:transform .4s var(--ease),background .4s}
 .btn:hover{background:var(--blue);transform:translateY(-2px)}
 .hmed video,.hmed img{width:100%;display:block;max-height:60vh;object-fit:cover}
