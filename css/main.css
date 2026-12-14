@@ -731,3 +731,19 @@ a.sv:hover .sv-go{background:var(--red2);color:#fff}
 .pf-rows>div{animation:none}
 @media(max-width:560px){.pf-body{padding-top:56px}.tm-ban{height:140px}}
 @media(prefers-reduced-motion:reduce){#ovl::before,.orb-ring,.p-head.ln h2::before,.p-head.ln h2::after{animation:none}.rvs{filter:none}}
+
+/* v13 — smaller headings, prettier smaller cards */
+.p-head.ln{margin-bottom:clamp(14px,2.4vh,24px)}
+.p-head.ln h2{font-size:clamp(14px,1.4vw,19px);letter-spacing:.26em;gap:.8em;text-shadow:0 0 12px var(--glow)}
+.p-head.ln h2::before,.p-head.ln h2::after{font-size:.75em}
+.plain{padding-top:clamp(30px,5vh,56px)}
+.tier .orbit{max-width:980px;padding:28px 16px 24px;border-radius:22px;gap:26px 10px}
+.tier .orbit::before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.8}
+.orb.a{--sz:112px}.orb.mw{--sz:90px}.orb.w{--sz:68px}
+.t-a{--cw:140px}.t-mw{--cw:112px}.t-w{--cw:88px}
+.orb-nm{padding:3px 11px 4px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--pbd);font-size:12.5px;max-width:100%;transition:background .35s,border-color .35s}
+button.orb:hover .orb-nm{background:rgba(255,255,255,.14);border-color:var(--acc)}
+button.orb:hover .orb-ph{box-shadow:0 0 0 2px var(--acc),0 0 26px -2px var(--glow)}
+.orb-ph{transition:box-shadow .45s var(--ease)}
+.orb.ld .orb-nm{border-color:transparent}
+@media(max-width:720px){.orb.a{--sz:92px}.orb.mw{--sz:76px}.orb.w{--sz:60px}.orb-nm{font-size:11.5px;padding:2px 8px 3px}}
