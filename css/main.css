@@ -629,3 +629,52 @@ a.sv:hover .sv-go{background:#fff;color:#050914;transform:rotate(45deg)}
 #ovl{position:fixed;inset:0;z-index:135;pointer-events:none;background:url(../img/mesh.webp) 0 0/420px;opacity:0;mix-blend-mode:soft-light;transition:opacity 2s ease 1.2s}
 .live #ovl{opacity:.1}
 @media(prefers-reduced-motion:reduce){.tier .orbit::before{animation:none}.tm-cur{animation:none}}
+
+/* =====================================================================
+   v10 — original "file card" profile (replaces the terminal look)
+   ===================================================================== */
+.pm-stage{width:min(700px,100%)}
+.dos.fl{display:flex;flex-direction:column;gap:16px;padding:24px clamp(18px,3vw,30px) 20px;border-radius:28px;isolation:isolate;overflow:auto;scrollbar-width:none;font-variant-caps:normal;
+  background:linear-gradient(160deg,rgba(14,22,42,.84),rgba(6,10,20,.92));border:1px solid rgba(150,185,255,.2);
+  backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);
+  box-shadow:0 60px 120px -30px rgba(0,0,0,.95),0 0 110px -46px var(--sc,#4a7be0),inset 0 1px 0 rgba(255,255,255,.07)}
+.dos.fl::-webkit-scrollbar{display:none}
+.dos.fl::after{display:none}
+.dos.fl .px{position:absolute;z-index:5;right:16px;top:16px;width:32px;height:32px;border-radius:50%;color:#cfe3ff;background:rgba(124,192,255,.1);border:1px solid rgba(124,192,255,.25)}
+.dos.fl .px:hover{background:rgba(124,192,255,.24);transform:rotate(90deg)}
+.fl small{display:block;margin:0 0 7px;font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.18em;color:#6f86ad;text-transform:lowercase;font-variant-caps:small-caps}
+.fl-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:44px}
+.fl-no{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:#7f93b6;text-transform:lowercase;font-variant-caps:small-caps}
+.fl-no b{margin-left:4px;color:#fff;font-weight:700}
+.fl-tier{padding:5px 14px;border-radius:99px;font-family:var(--disp);font-weight:600;font-size:13.5px;letter-spacing:.14em;color:var(--vio);background:rgba(168,184,255,.1);border:1px solid rgba(168,184,255,.3);text-transform:lowercase;font-variant-caps:small-caps}
+.fl-hero{display:flex;align-items:center;gap:clamp(16px,3vw,26px)}
+.fl-av{position:relative;flex:none;width:clamp(104px,19vw,134px);aspect-ratio:1;border-radius:30px;overflow:hidden;background:#0b1120;box-shadow:0 0 0 1px rgba(150,185,255,.3),0 22px 44px -16px rgba(0,0,0,.95),0 0 40px -14px var(--sc,#5a8cf0)}
+.fl-av img{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s var(--ease)}
+.fl-av img.ok{opacity:1}
+.fl-av .cr{position:absolute;z-index:3;width:18px;height:18px;border:2px solid var(--sc,#7cc0ff);filter:drop-shadow(0 0 5px var(--sc,#7cc0ff));pointer-events:none}
+.cr.a{left:9px;top:9px;border-right:0;border-bottom:0;border-top-left-radius:9px}
+.cr.b{right:9px;top:9px;border-left:0;border-bottom:0;border-top-right-radius:9px}
+.cr.c{left:9px;bottom:9px;border-right:0;border-top:0;border-bottom-left-radius:9px}
+.cr.d{right:9px;bottom:9px;border-left:0;border-top:0;border-bottom-right-radius:9px}
+.fl-scan{position:absolute;z-index:2;left:0;right:0;top:-40%;height:40%;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(150,205,255,.26));border-bottom:1px solid rgba(190,225,255,.75);animation:flscan 3.8s var(--ease) infinite}
+@keyframes flscan{0%{transform:translateY(0);opacity:0}12%{opacity:1}70%{transform:translateY(350%);opacity:1}100%{transform:translateY(350%);opacity:0}}
+.fl-id{display:grid;gap:8px;min-width:0}
+.fl-id h3{font-family:var(--disp);font-weight:700;font-size:clamp(40px,8vw,60px);line-height:.9;letter-spacing:.01em;color:#fff;text-transform:lowercase;font-variant-caps:small-caps;overflow-wrap:anywhere;text-shadow:0 0 32px rgba(110,160,255,.5)}
+.fl-id p{font-family:var(--mono);font-size:12.5px;color:#8ea3c6;font-variant-caps:normal;overflow-wrap:anywhere}
+.dos.fl .ppill{justify-self:start;gap:8px;padding:6px 14px 6px 11px;font-size:13px;font-weight:600;color:#d9eaff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);text-transform:lowercase;font-variant-caps:small-caps}
+.dos.fl .ppill .dot{background:var(--sc)}
+.fl-ghost{position:absolute;z-index:-1;right:16px;bottom:58px;font-style:normal;font-family:var(--disp);font-weight:800;font-size:clamp(120px,24vw,190px);line-height:.8;color:transparent;-webkit-text-stroke:1.5px rgba(150,185,255,.11);pointer-events:none;user-select:none}
+.fl-charge{position:relative;padding:16px 18px 17px 22px;border-radius:18px;overflow:hidden;background:rgba(124,192,255,.06);border:1px solid rgba(124,192,255,.16)}
+.fl-charge::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:linear-gradient(180deg,#a8b8ff,#5a9bff);box-shadow:0 0 14px rgba(120,160,255,.7)}
+.fl-charge p{font-family:var(--disp);font-weight:600;font-size:clamp(23px,3.6vw,30px);line-height:1.15;letter-spacing:.02em;color:#f1f7ff;overflow-wrap:anywhere}
+.fl p.nil{color:#5f7399;font-style:italic;font-weight:500}
+.fl-tiles{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px}
+.fl-tiles>div{padding:13px 16px 14px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08)}
+.fl-tiles p{font-size:14px;line-height:1.4;font-weight:600;color:#e6f0ff;overflow-wrap:anywhere}
+#pviews{font-family:var(--mono);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.fl-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;border-top:1px dashed rgba(124,192,255,.2)}
+.fl-bars{display:flex;align-items:stretch;gap:2px;flex:1;max-width:230px;height:24px;opacity:.65}
+.fl-bars i{flex:var(--w,1) 0 0;background:#cfe3ff;border-radius:1px}
+#pid{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#6f86ad;font-variant-caps:normal}
+@media(max-width:520px){.fl-tiles{grid-template-columns:1fr}.fl-hero{gap:14px}.fl-av{width:96px;border-radius:26px}}
+@media(prefers-reduced-motion:reduce){.fl-scan{animation:none;opacity:0}}
