@@ -135,9 +135,9 @@ function paintLogo(cv){
   x.textAlign="center";x.textBaseline="alphabetic";
   x.save();x.translate(W/2,H/2-H*.04);x.scale(1,SY);
   const OFF=30000;
-  x.fillStyle="#c4141f";x.shadowColor="rgba(220,30,40,.55)";x.shadowBlur=fs*.16*dpr;x.shadowOffsetX=OFF*dpr;x.shadowOffsetY=0;
+  x.fillStyle="#9a9aa0";x.shadowColor="rgba(255,255,255,.3)";x.shadowBlur=fs*.16*dpr;x.shadowOffsetX=OFF*dpr;x.shadowOffsetY=0;
   x.fillText(T,-OFF,by);x.fillText(T,-OFF,by);
-  x.shadowColor="rgba(255,70,80,.85)";x.shadowBlur=fs*.05*dpr;x.fillText(T,-OFF,by);
+  x.shadowColor="rgba(255,255,255,.65)";x.shadowBlur=fs*.05*dpr;x.fillText(T,-OFF,by);
   const g=x.createLinearGradient(0,by-asc,0,by+desc);
   g.addColorStop(0,"#fff");g.addColorStop(.3,"#e6e6ea");g.addColorStop(.52,"#8e8e98");g.addColorStop(.6,"#f1f1f4");g.addColorStop(.85,"rgba(150,150,160,.3)");g.addColorStop(1,"rgba(90,90,100,0)");
   x.fillStyle=g;x.shadowColor="rgba(255,255,255,.5)";x.shadowBlur=fs*.03*dpr;x.shadowOffsetX=0;
@@ -223,7 +223,7 @@ async function refresh(){
       if(!r.success)throw 0;
       const d=r.data,du=d.discord_user,s=d.discord_status,a=(d.activities||[]).find(x=>x.type===4)||(d.activities||[])[0],name=du.global_name||du.username,old=u.s;
       Object.assign(u,{name,un:"@"+du.username,s,act:a?(a.type===4?(a.state||"-"):a.name):"-",
-        img:du.avatar?`https://cdn.discordapp.com/avatars/${u.id}/${du.avatar}.png?size=512`:AV});
+        img:du.avatar?`https://cdn.discordapp.com/avatars/${u.id}/${du.avatar}.${String(du.avatar).startsWith("a_")?"gif":"png"}?size=256`:AV});
       if(old!==undefined&&old!==s&&s==="online")toast(`${name} is now online`);
     }catch(e){u.nt=!u.un}
     try{paint(u)}catch(e){}
@@ -278,7 +278,7 @@ function getBanner(u){
   if(u.banner||u.bt)return;u.bt=1;
   fetch("https://dcdn.dstn.to/profile/"+u.id).then(r=>r.json()).then(d=>{
     const b=d&&d.user&&d.user.banner;if(!b)return;
-    u.banner=`https://cdn.discordapp.com/banners/${u.id}/${b}.${String(b).startsWith("a_")?"gif":"png"}?size=600`;
+    u.banner=`https://cdn.discordapp.com/banners/${u.id}/${b}.${String(b).startsWith("a_")?"gif":"png"}?size=1024`;
     if(openId===u.id)fillFile(u,true);
   }).catch(()=>{});
 }
@@ -774,7 +774,7 @@ addEventListener("load",()=>{layout();need()});
   const hide=()=>{cur=null;clearTimeout(tmr);tip.classList.remove("on");tip.setAttribute("aria-hidden","true")};
   const show=o=>{
     const u=byId(o.dataset.id);if(!u||!(u.name||u.un)||locked)return;
-    nb.textContent=cn(u);sm.textContent=u.un||"";
+    nb.textContent=cn(u);sm.textContent=u.un||"";tip.style.setProperty("--tb",`url("${u.banner||BANFB}")`);tip.dataset.k=u.kind;getBanner(u);
     const st=u.s||"offline";em.textContent=LABEL[st]||"Offline";pill.className="tp-st "+st;
     if(im.getAttribute("src")!==(u.img||AV))im.src=u.img||AV;
     const r=(o.querySelector(".orb-ph")||o).getBoundingClientRect(),w=tip.offsetWidth||230,cx=r.left+r.width/2,x=clamp(cx,w/2+12,innerWidth-w/2-12);
