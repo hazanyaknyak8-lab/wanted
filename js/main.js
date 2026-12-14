@@ -259,15 +259,11 @@ function setOrigin(id){
 }
 const CNT={ns:"wntd-registry",base:2983};
 async function counter(key,inc){
-  try{const r=await tmo(fetch("https://api.counterapi.dev/v1/"+CNT.ns+"/"+key+(inc?"/up":"/")).then(x=>x.json()),6000);
-    const n=r&&(r.count!=null?r.count:r.value);return typeof n==="number"?n:null}catch(e){return null}
-}
-let typeTok=0;
-function typeCmd(txt){
-  const el=$("#pcmd");if(!el)return;const t=++typeTok;
-  if(rm){el.textContent=txt;return}
-  el.textContent="";let i=0;
-  (function st(){if(t!==typeTok)return;el.textContent=txt.slice(0,++i);if(i<txt.length)setTimeout(st,24)})();
+  try{const r=await tmo(fetch("https://api.counterapi.dev/v1/"+CNT.ns+"/"+key+(inc?"/up":"/")).then(x=>x.json()),5000);
+    const n=r&&(r.count!=null?r.count:r.value);if(typeof n==="number")return n}catch(e){}
+  try{const r=await tmo(fetch("https://abacus.jasoncameron.dev/"+(inc?"hit":"get")+"/"+CNT.ns+"/"+key).then(x=>x.json()),5000);
+    if(r&&typeof r.value==="number")return r.value}catch(e){}
+  return null;
 }
 async function bumpViews(u){
   const el=$("#pviews");if(!el)return;el.textContent="—";
@@ -277,24 +273,23 @@ async function bumpViews(u){
   el.textContent=num(n);
   if(!seen)try{sessionStorage.setItem("wv:"+u.id,"1")}catch(e){}
 }
-const RET=["     ╭─────────────╮","  ┌──┤             ├──┐","  │  │      ╷      │  │","  ├──┤   ───┼───   ├──┤","  │  │      ╵      │  │","  └──┤             ├──┘","     ╰─────────────╯"];
+const barsOf=id=>{const d=String(id).replace(/\D/g,"").split("").map(Number);return [2,1,...d.map(n=>1+n%4),1,2].map(w=>`<i style="--w:${w}"></i>`).join("")};
 function fillFile(u,quiet){
   if(!u)return;
-  const st=u.s||"offline",slug=slugOf(u).toLowerCase(),box=$("#pm .term");
+  const st=u.s||"offline",box=$("#pm .dos");
   setPhoto(u.img||AV);
-  setT("#pn",cn(u));
-  setT("#pu",(u.un||"")+(u.un?" · ":"")+u.id);
-  setT("#prk",(TN[u.kind]||"Wanted")+" #"+pad(u.rank));
-  setT("#pcase","case "+pad(u.rank));
-  setT("#ptitle","wntd@"+slug+": ~/files/"+slug);
-  setT("#pps","wntd@"+slug+":~$");
+  setT("#pn",cn(u));setT("#pu",u.un||"");setT("#pid",u.id);
+  setT("#prk",(TN[u.kind]||"Wanted")+" · #"+pad(u.rank));
+  setT("#pcase"," "+pad(u.rank));setT("#pghost",pad(u.rank));
   setT("#ps",LABEL[st]||"Offline");$("#pm .ppill").className="ppill "+st;
   if(box){["online","idle","dnd","offline"].forEach(c=>box.classList.remove(c));box.classList.add(st)}
   const ban=$("#tmban");if(ban)ban.style.backgroundImage=u.banner?`url("${u.banner}")`:"none";
-  const asc=$("#pasc");if(asc){const t="case "+pad(u.rank),pd=" ".repeat(Math.max(0,Math.floor((RET[0].length-t.length)/2)));asc.textContent=RET.join("\n")+"\n\n"+pd+t}
-  setT("#pa",u.act&&u.act!=="-"?u.act:"—");
-  setT("#pw",(u.reason||"wala pang nakalagay").trim());
-  if(!quiet){setUrl("/"+encodeURIComponent(slugOf(u)));typeCmd('open --file "'+slug+'"');bumpViews(u)}
+  const bars=$("#pbars");if(bars)bars.innerHTML=barsOf(u.id);
+  const act=u.act&&u.act!=="-"?u.act:"",rs=(u.reason||"").trim();
+  const pa=$("#pa"),pw=$("#pw");
+  if(pa){pa.textContent=act||"walang ginagawa";pa.classList.toggle("nil",!act)}
+  if(pw){pw.textContent=rs||"wala pang nakalagay";pw.classList.toggle("nil",!rs)}
+  if(!quiet){setUrl("/"+encodeURIComponent(slugOf(u)));bumpViews(u)}
 }
 function openFile(id){
   const u=byId(id);if(!u||openId===id)return;
