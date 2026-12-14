@@ -273,22 +273,19 @@ async function bumpViews(u){
   el.textContent=num(n);
   if(!seen)try{sessionStorage.setItem("wv:"+u.id,"1")}catch(e){}
 }
-const barsOf=id=>{const d=String(id).replace(/\D/g,"").split("").map(Number);return [2,1,...d.map(n=>1+n%4),1,2].map(w=>`<i style="--w:${w}"></i>`).join("")};
 function fillFile(u,quiet){
   if(!u)return;
   const st=u.s||"offline",box=$("#pm .dos");
   setPhoto(u.img||AV);
   setT("#pn",cn(u));setT("#pu",u.un||"");setT("#pid",u.id);
   setT("#prk",(TN[u.kind]||"Wanted")+" · #"+pad(u.rank));
-  setT("#pcase"," "+pad(u.rank));setT("#pghost",pad(u.rank));
+  setT("#pcase"," · "+pad(u.rank));setT("#pghost",pad(u.rank));
   setT("#ps",LABEL[st]||"Offline");$("#pm .ppill").className="ppill "+st;
   if(box){["online","idle","dnd","offline"].forEach(c=>box.classList.remove(c));box.classList.add(st)}
   const ban=$("#tmban");if(ban)ban.style.backgroundImage=u.banner?`url("${u.banner}")`:"none";
-  const bars=$("#pbars");if(bars)bars.innerHTML=barsOf(u.id);
-  const act=u.act&&u.act!=="-"?u.act:"",rs=(u.reason||"").trim();
-  const pa=$("#pa"),pw=$("#pw");
+  const act=u.act&&u.act!=="-"?u.act:"";
+  const pa=$("#pa");
   if(pa){pa.textContent=act||"walang ginagawa";pa.classList.toggle("nil",!act)}
-  if(pw){pw.textContent=rs||"wala pang nakalagay";pw.classList.toggle("nil",!rs)}
   if(!quiet){setUrl("/"+encodeURIComponent(slugOf(u)));bumpViews(u)}
 }
 function openFile(id){
