@@ -199,8 +199,6 @@ document.addEventListener("click",e=>{
   const c=e.target.closest&&e.target.closest(".orb[data-id]");
   if(c){openFile(c.dataset.id);return}
   const nb=e.target.closest("[data-nav]");if(nb){nav(+nb.dataset.nav);return}
-  if(e.target.closest("#pci")){copyId();return}
-  if(e.target.closest("#pcl")){copyLink();return}
   if(e.target.id==="pmb"||e.target.closest("#px"))closeFile();
 });
 function setImg(im,src){if(im&&im.getAttribute("src")!==src){im.classList.remove("ok");im.src=src}}
@@ -259,21 +257,44 @@ function setOrigin(id){
     oy=clamp((r.top+r.height/2-innerHeight/2)*.4,-innerHeight*.3,innerHeight*.3)}}
   f.style.setProperty("--ox",ox.toFixed(1)+"px");f.style.setProperty("--oy",oy.toFixed(1)+"px");
 }
+const CNT={ns:"wntd-registry",base:2983};
+async function counter(key,inc){
+  try{const r=await tmo(fetch("https://api.counterapi.dev/v1/"+CNT.ns+"/"+key+(inc?"/up":"/")).then(x=>x.json()),6000);
+    const n=r&&(r.count!=null?r.count:r.value);return typeof n==="number"?n:null}catch(e){return null}
+}
+let typeTok=0;
+function typeCmd(txt){
+  const el=$("#pcmd");if(!el)return;const t=++typeTok;
+  if(rm){el.textContent=txt;return}
+  el.textContent="";let i=0;
+  (function st(){if(t!==typeTok)return;el.textContent=txt.slice(0,++i);if(i<txt.length)setTimeout(st,24)})();
+}
+async function bumpViews(u){
+  const el=$("#pviews");if(!el)return;el.textContent="—";
+  let seen=false;try{seen=sessionStorage.getItem("wv:"+u.id)==="1"}catch(e){}
+  const n=await counter("view-"+u.id,!seen);
+  if(n==null||openId!==u.id)return;
+  el.textContent=num(n);
+  if(!seen)try{sessionStorage.setItem("wv:"+u.id,"1")}catch(e){}
+}
+const RET=["     ╭─────────────╮","  ┌──┤             ├──┐","  │  │      ╷      │  │","  ├──┤   ───┼───   ├──┤","  │  │      ╵      │  │","  └──┤             ├──┘","     ╰─────────────╯"];
 function fillFile(u,quiet){
   if(!u)return;
-  const st=u.s||"offline";
+  const st=u.s||"offline",slug=slugOf(u).toLowerCase(),box=$("#pm .term");
   setPhoto(u.img||AV);
   setT("#pn",cn(u));
-  setT("#pu",(u.un?u.un+" · ":"")+u.id);
+  setT("#pu",(u.un||"")+(u.un?" · ":"")+u.id);
   setT("#prk",(TN[u.kind]||"Wanted")+" #"+pad(u.rank));
-  setT("#pcase","Case "+pad(u.rank));
+  setT("#pcase","case "+pad(u.rank));
+  setT("#ptitle","wntd@"+slug+": ~/files/"+slug);
+  setT("#pps","wntd@"+slug+":~$");
   setT("#ps",LABEL[st]||"Offline");$("#pm .ppill").className="ppill "+st;
-  const bodyEl=$("#pm .dos-body");if(bodyEl)bodyEl.style.setProperty("--banner",u.banner?`url("${u.banner}")`:"none");
-  setT("#pa",u.act||"—");
-  const ch=u.charges||[...new Set([CHARGES[u.rank%CHARGES.length]])];
-  setT("#pw",(u.reason||"Classified")+(ch.length?" · "+ch.join(", "):""));
-  const po=$("#po");if(po)po.href="https://discord.com/users/"+u.id;
-  if(!quiet)setUrl("/"+encodeURIComponent(slugOf(u)));
+  if(box){["online","idle","dnd","offline"].forEach(c=>box.classList.remove(c));box.classList.add(st)}
+  const ban=$("#tmban");if(ban)ban.style.backgroundImage=u.banner?`url("${u.banner}")`:"none";
+  const asc=$("#pasc");if(asc){const t="case "+pad(u.rank),pd=" ".repeat(Math.max(0,Math.floor((RET[0].length-t.length)/2)));asc.textContent=RET.join("\n")+"\n\n"+pd+t}
+  setT("#pa",u.act&&u.act!=="-"?u.act:"—");
+  setT("#pw",(u.reason||"wala pang nakalagay").trim());
+  if(!quiet){setUrl("/"+encodeURIComponent(slugOf(u)));typeCmd('open --file "'+slug+'"');bumpViews(u)}
 }
 function openFile(id){
   const u=byId(id);if(!u||openId===id)return;
@@ -308,7 +329,6 @@ async function copyLink(){const u=byId(openId);if(!u)return;await clip((web?loca
 async function copyId(){const b=$("#pci");await clip(openId);if(!b)return;b.textContent="Copied";clearTimeout(b._t);b._t=setTimeout(()=>b.textContent="Copy ID",1400)}
 addEventListener("keydown",e=>{
   if(e.key==="Escape"){if(smOpen>=0)closeSv();else if(hOpen!==null)closeHos();else closeFile();return}
-  if(!openId&&hOpen===null&&smOpen<0&&!locked&&(e.key==="ArrowRight"||e.key==="ArrowLeft")&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName||"")){stepCard(e.key==="ArrowRight"?1:-1);return}
   if(!openId||hOpen!==null||smOpen>=0)return;
   if(e.key==="ArrowRight")nav(1);else if(e.key==="ArrowLeft")nav(-1);
 });
@@ -361,17 +381,16 @@ function swapImg(box,src){
     requestAnimationFrame(()=>requestAnimationFrame(()=>im.classList.add("ok")));setTimeout(()=>olds.forEach(x=>x.remove()),700)};
   (im.decode?im.decode():Promise.reject()).then(show,show);
 }
-const svCard=(s,i,n)=>`<article class="sv ${s.plug?"plug":"main"} rvs" style="--i:${Math.min(i,3)}" id="s${s.code}" data-i="${i}" role="button" tabindex="0" aria-label="Open ${esc(s.label)}">
-<div class="sv-media"><span class="sv-bg"></span><span class="sv-sp"></span>
-<div class="sv-top"><span class="sv-tag">${s.plug?"Plug":"Main"}</span><span class="sv-ct">${pad(i+1)} / ${pad(n)}</span></div></div>
-<div class="sv-body">
+const svCard=(s,i,n)=>`<a class="sv ${s.plug?"plug":"main"}" id="s${s.code}" data-i="${i}" href="https://discord.gg/${encodeURIComponent(s.code)}" target="_blank" rel="noopener" aria-label="Join ${esc(s.label)}">
+<span class="sv-sp"></span>
 <span class="sv-ico"><b>${esc(String(s.label).trim().charAt(0).toUpperCase())}</b></span>
+<span class="sv-tx">
+<span class="sv-tg">${s.plug?"plug":"main"} · ${pad(i+1)}</span>
 <h3 class="sv-nm">${esc(s.label)}</h3>
-${s.desc?`<p class="sv-ds">${esc(s.desc)}</p>`:""}
-<div class="sv-st"><span class="stt"><b class="n1">—</b><small><i class="dot"></i>online</small></span><span class="stt"><b class="n2">—</b><small>members</small></span></div>
-<div class="sv-bt"><div class="sv-om"><span class="sv-oa"></span><span class="sv-ot"><small>Owner</small><b>—</b></span></div>
-<span class="sv-view"><span>Open</span>${ARR}</span></div>
-</div><i class="sv-br"></i></article>`;
+<span class="sv-ln"><span class="stt"><i class="dot"></i><b class="n1">—</b> online</span><span class="sv-sepd"></span><span class="stt2"><b class="n2">—</b> members</span></span>
+<span class="sv-ow"><span class="sv-oa"></span><span class="sv-ot">owner · <b>—</b></span></span>
+</span>
+<span class="sv-go">${ARR}</span></a>`;
 function svSummary(){
   const ok=CFG.servers.filter(s=>s.mem!=null);if(!ok.length)return;
   setT("#svsum",`${CFG.servers.length} server${CFG.servers.length>1?"s":""} · ${num(ok.reduce((a,s)=>a+(s.on||0),0))} online now · ${num(ok.reduce((a,s)=>a+(s.mem||0),0))} members`);
@@ -428,19 +447,28 @@ if(SMX){
   if(b)b.addEventListener("click",closeSv);
 }
 if(svBox){
-  svBox.innerHTML=CFG.servers.map((s,i)=>(s.i=i,svCard(s,i,CFG.servers.length))).join("");
-  svBox.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest(".sv");if(c)openSv(+c.dataset.i)});
-  svBox.addEventListener("keydown",e=>{
-    if(e.key!=="Enter"&&e.key!==" ")return;
-    const c=e.target.closest&&e.target.closest(".sv");if(!c||e.target!==c)return;
-    e.preventDefault();openSv(+c.dataset.i);
-  });
+  svBox.innerHTML='<div class="sv-track" id="svt"><div class="sv-set" id="svA">'+CFG.servers.map((s,i)=>(s.i=i,svCard(s,i,CFG.servers.length))).join("")+'</div><div class="sv-set cl" aria-hidden="true"></div><div class="sv-set cl" aria-hidden="true"></div></div>';
   if(!coarse)svBox.addEventListener("pointermove",e=>{
     const c=e.target.closest&&e.target.closest(".sv");if(!c)return;
     const r=c.getBoundingClientRect();
     c.style.setProperty("--mx",(e.clientX-r.left).toFixed(0)+"px");c.style.setProperty("--my",(e.clientY-r.top).toFixed(0)+"px");
   },{passive:true});
 }
+let mirT=0;
+function sizeSv(){const a=$("#svA"),t=$("#svt");if(!a||!t)return;const w=a.offsetWidth;if(w){t.style.setProperty("--w",w+"px");t.style.setProperty("--dur",Math.max(18,w/34).toFixed(1)+"s")}}
+function mirrorSv(delay){
+  clearTimeout(mirT);
+  mirT=setTimeout(()=>{
+    const a=$("#svA");if(!a)return;
+    $$("#svt .sv-set.cl").forEach(c=>{
+      if(c.matches(":hover")||c.querySelector(".sv:focus-visible"))return;
+      c.innerHTML=a.innerHTML.replace(/ id="s[^"]*"/g,"").replace(/<a /g,'<a tabindex="-1" ');
+    });
+    sizeSv();
+  },delay==null?300:delay);
+}
+addEventListener("resize",()=>sizeSv());
+mirrorSv(0);
 async function loadOwner(s,inviter){
   if(s.ol)return;s.ol=true;
   try{
@@ -452,7 +480,7 @@ async function loadOwner(s,inviter){
     if(el&&s.o){const om=el.querySelector(".sv-ot b");if(om)om.textContent=s.o.name;swapImg(el.querySelector(".sv-oa"),s.o.img)}
     if(smOpen===s.i)fillSv(s);
   }catch(e){}
-  s.ol=false;
+  s.ol=false;mirrorSv(250);
 }
 async function loadServer(s,first){
   const el=document.getElementById("s"+s.code);let d=null;
@@ -480,6 +508,7 @@ async function loadServer(s,first){
   s.i=CFG.servers.indexOf(s);
   if(smOpen===s.i)fillSv(s);
   await loadOwner(s,d&&d.inviter);
+  mirrorSv(first?1900:250);
 }
 CFG.servers.forEach(s=>loadServer(s,true));
 setInterval(()=>CFG.servers.forEach(s=>loadServer(s,false)),60000);
@@ -730,23 +759,42 @@ addEventListener("load",()=>{layout();need()});
   }
 }catch(e){}})();
 
-/* ===== v8: sword scroll meter ===== */
+
+/* ===== v9: hover tooltip on orbs ===== */
 (()=>{try{
-  const sw=document.getElementById("sword");if(!sw)return;
-  const fill=sw.querySelector(".sw-fill"),edge=sw.querySelector(".sw-edge");
-  let cur=0,tgt=0,r=0;
-  const read=()=>{const m=document.documentElement.scrollHeight-innerHeight;tgt=m>4?Math.min(1,Math.max(0,scrollY/m)):0};
-  const draw=()=>{
-    r=0;read();
-    const d=tgt-cur;cur=Math.abs(d)<.0007?tgt:cur+d*.14;
-    const v=Math.min(1,Math.max(0,cur));
-    fill.style.clipPath=`inset(${((1-v)*100).toFixed(3)}% 0 0 0)`;
-    edge.style.bottom=(v*100).toFixed(3)+"%";
-    sw.classList.toggle("go",v>.004&&v<.996);
-    sw.classList.toggle("full",v>=.996);
-    if(cur!==tgt)r=requestAnimationFrame(draw);
+  const tip=document.getElementById("tip");if(!tip||coarse)return;
+  const im=tip.querySelector("img"),nb=tip.querySelector("b"),sm=tip.querySelector("small"),em=tip.querySelector("em"),pill=tip.querySelector(".tp-st");
+  let cur=null,tmr=0;
+  const hide=()=>{cur=null;clearTimeout(tmr);tip.classList.remove("on");tip.setAttribute("aria-hidden","true")};
+  const show=o=>{
+    const u=byId(o.dataset.id);if(!u||!(u.name||u.un)||locked)return;
+    nb.textContent=cn(u);sm.textContent=u.un||"";
+    const st=u.s||"offline";em.textContent=LABEL[st]||"Offline";pill.className="tp-st "+st;
+    if(im.getAttribute("src")!==(u.img||AV))im.src=u.img||AV;
+    const r=(o.querySelector(".orb-ph")||o).getBoundingClientRect(),w=tip.offsetWidth||230,cx=r.left+r.width/2,x=clamp(cx,w/2+12,innerWidth-w/2-12);
+    const below=r.top<110;
+    tip.style.left=x.toFixed(1)+"px";tip.style.top=(below?r.bottom+12:r.top-12).toFixed(1)+"px";
+    tip.style.setProperty("--ax",clamp(cx-x,-w/2+22,w/2-22).toFixed(1)+"px");
+    tip.classList.toggle("bl",below);tip.classList.add("on");tip.setAttribute("aria-hidden","false");
   };
-  const kick=()=>{if(!r)r=requestAnimationFrame(draw)};
-  addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);addEventListener("load",kick);
-  setInterval(kick,1200);kick();
+  document.addEventListener("pointerover",e=>{
+    if(e.pointerType!=="mouse")return;
+    const o=e.target.closest&&e.target.closest(".orb[data-id]");
+    if(o===cur)return;cur=o;clearTimeout(tmr);
+    if(o)tmr=setTimeout(()=>{if(cur===o)show(o)},70);else tip.classList.remove("on");
+  },{passive:true});
+  addEventListener("scroll",hide,{passive:true});
+  document.addEventListener("click",hide,true);
+}catch(e){}})();
+
+/* ===== v9: visit counter (starts at 2,983) ===== */
+(async()=>{try{
+  const el=document.getElementById("vis");if(!el)return;
+  let seen=false;try{seen=sessionStorage.getItem("wv-site")==="1"}catch(e){}
+  el.textContent=num(CNT.base);
+  const n=await counter("visits",!seen);
+  if(n==null)return;
+  if(!seen)try{sessionStorage.setItem("wv-site","1")}catch(e){}
+  const total=CNT.base+n,go=()=>countUp(el,total,v=>num(Math.max(CNT.base,v)),1600);
+  if("IntersectionObserver"in window){const o=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){o.disconnect();go()}},{threshold:.4});o.observe(el)}else el.textContent=num(total);
 }catch(e){}})();
