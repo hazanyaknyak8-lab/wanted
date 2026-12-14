@@ -747,3 +747,6 @@ button.orb:hover .orb-ph{box-shadow:0 0 0 2px var(--acc),0 0 26px -2px var(--glo
 .orb-ph{transition:box-shadow .45s var(--ease)}
 .orb.ld .orb-nm{border-color:transparent}
 @media(max-width:720px){.orb.a{--sz:92px}.orb.mw{--sz:76px}.orb.w{--sz:60px}.orb-nm{font-size:11.5px;padding:2px 8px 3px}}
+
+/* v14 — no stars beside headings */
+.p-head.ln h2::before,.p-head.ln h2::after{content:none!important;display:none!important}
