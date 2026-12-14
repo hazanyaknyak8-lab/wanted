@@ -94,27 +94,17 @@
 <div id="pm" aria-hidden="true">
   <div class="pm-back" id="pmb"></div>
   <div class="pm-stage">
-    <article class="dos term" role="dialog" aria-modal="true" aria-label="Profile">
-      <i class="tm-ban" id="tmban"></i><i class="tm-mesh"></i>
-      <header class="tm-bar"><span class="tm-dots"><i></i><i></i><i></i></span><span class="tm-ttl" id="ptitle">wntd@case ~/files</span><button class="px" id="px" aria-label="Close"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
-      <div class="tm-body">
-        <p class="tm-cmd stg" style="--i:0"><span class="tm-ps" id="pps">wntd@case:~$</span> <span id="pcmd">open --file</span></p>
-        <p class="tm-ok stg" style="--i:1"><i class="dot"></i>[ ok ] file loaded <span class="tm-sep">·</span> <span id="pcase"></span></p>
-        <div class="tm-main stg" style="--i:2">
-          <div class="tm-id">
-            <span class="tm-av" id="pph"><i class="tm-dot"></i></span>
-            <div class="tm-nm"><h3 id="pn"></h3><p id="pu"></p><span class="tm-rk" id="prk"></span></div>
-          </div>
-          <pre class="tm-ascii" aria-hidden="true" id="pasc"></pre>
-        </div>
-        <dl class="tm-rows stg" style="--i:3">
-          <div><dt>status</dt><dd><span class="ppill"><i class="dot"></i><span id="ps"></span></span></dd></div>
-          <div><dt>wanted for</dt><dd id="pw"></dd></div>
-          <div><dt>activity</dt><dd id="pa"></dd></div>
-          <div><dt>views</dt><dd id="pviews">—</dd></div>
-        </dl>
-        <p class="tm-ps stg" style="--i:4">wntd@case:~$ <i class="tm-cur"></i></p>
+    <article class="dos fl" role="dialog" aria-modal="true" aria-label="Profile">
+      <i class="tm-ban" id="tmban"></i><i class="tm-mesh"></i><i class="fl-ghost" id="pghost" aria-hidden="true"></i>
+      <button class="px" id="px" aria-label="Close"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <header class="fl-top stg" style="--i:0"><span class="fl-no">file<b id="pcase"></b></span><span class="fl-tier" id="prk"></span></header>
+      <div class="fl-hero stg" style="--i:1">
+        <div class="fl-av" id="pph"><i class="cr a"></i><i class="cr b"></i><i class="cr c"></i><i class="cr d"></i><i class="fl-scan"></i></div>
+        <div class="fl-id"><h3 id="pn"></h3><p id="pu"></p><span class="ppill"><i class="dot"></i><span id="ps"></span></span></div>
       </div>
+      <div class="fl-charge stg" style="--i:2"><small>wanted for</small><p id="pw"></p></div>
+      <div class="fl-tiles stg" style="--i:3"><div><small>doing now</small><p id="pa"></p></div><div><small>views</small><p id="pviews">—</p></div></div>
+      <footer class="fl-foot stg" style="--i:4"><span class="fl-bars" id="pbars" aria-hidden="true"></span><span id="pid"></span></footer>
     </article>
   </div>
 </div>
